@@ -1,7 +1,6 @@
 #import "PlayerViewController.h"
-#import <AVFoundation/AVFoundation.h>
+#import "SeeburgStreamer.h"
 #import <AudioToolbox/AudioToolbox.h>
-#import <ImageIO/ImageIO.h>
 #import <MediaPlayer/MediaPlayer.h>
 #import <QuartzCore/QuartzCore.h>
 #import <SystemConfiguration/SystemConfiguration.h>
@@ -9,40 +8,53 @@
 static NSString * const kStreamURL = @"http://server10.reliastream.com/proxy/seeburg?mp=/stream";
 static const char * const kStreamHost = "server10.reliastream.com";
 
-static void *kPlayerItemStatusContext = &kPlayerItemStatusContext;
-static void *kPlayerItemBufferEmptyContext = &kPlayerItemBufferEmptyContext;
-static void *kPlayerItemKeepUpContext = &kPlayerItemKeepUpContext;
-static void *kPlayerItemTimedMetadataContext = &kPlayerItemTimedMetadataContext;
+@interface PlayerContainerView : UIView {
+    id _layoutTarget;
+}
+@property (nonatomic, assign) id layoutTarget;
+@end
 
-@interface PlayerViewController () <AVAudioSessionDelegate> {
-    CGImageSourceRef _gifSource;
+@implementation PlayerContainerView
+@synthesize layoutTarget = _layoutTarget;
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    if ([_layoutTarget respondsToSelector:@selector(layoutPlayerSubviews)]) {
+        [_layoutTarget performSelector:@selector(layoutPlayerSubviews)];
+    }
+}
+@end
+
+@interface PlayerViewController () <SeeburgStreamerDelegate> {
+    SeeburgStreamer *_streamer;
+    UIImageView *_topBanner;
+    UIImageView *_logoView;
+    UIImageView *_recordView;
+    UILabel *_trackLabel;
+    UIButton *_playButton;
+    MPVolumeView *_volumeView;
+    NSTimer *_animTimer;
+    NSArray *_frameDelays;
+    NSUInteger _currentFrame;
+    CGFloat _topBannerHeight;
+    NSInteger _reconnectAttempt;
+    BOOL _networkReachable;
+    BOOL _isPlaying;
+    BOOL _isStreamAudible;
+    BOOL _isAppActive;
     SCNetworkReachabilityRef _reachability;
 }
-@property (strong, nonatomic) AVPlayer *player;
-@property (strong, nonatomic) AVPlayerItem *playerItem;
-@property (strong, nonatomic) UIImageView *topBanner;
-@property (strong, nonatomic) UIImageView *logoView;
-@property (strong, nonatomic) UIImageView *recordView;
-@property (strong, nonatomic) UILabel *trackLabel;
-@property (strong, nonatomic) UIButton *playButton;
-@property (strong, nonatomic) MPVolumeView *volumeView;
-@property (strong, nonatomic) MPMediaItemArtwork *cachedArtwork;
-@property (strong, nonatomic) CADisplayLink *displayLink;
-@property (strong, nonatomic) NSArray *gifDelays;
-@property (copy, nonatomic) NSString *currentTrackTitle;
-@property (assign, nonatomic) size_t gifFrameCount;
-@property (assign, nonatomic) size_t gifCurrentFrame;
-@property (assign, nonatomic) CFTimeInterval gifElapsed;
-@property (assign, nonatomic) CFTimeInterval lastDisplayTimestamp;
-@property (assign, nonatomic) CGFloat gifMaxPixelSize;
-@property (assign, nonatomic) CGFloat topBannerHeight;
-@property (assign, nonatomic) NSInteger reconnectAttempt;
-@property (assign, nonatomic) BOOL networkReachable;
-@property (assign, nonatomic) BOOL isPlaying;
-@property (assign, nonatomic) BOOL isInBackground;
 - (void)stopStream;
-- (void)handleReachabilityFlags:(SCNetworkReachabilityFlags)flags;
+- (void)layoutPlayerSubviews;
+- (void)handleReachabilityNumber:(NSNumber *)flagsNum;
+- (void)handleAudioInterruptionBegin;
+- (void)handleAudioInterruptionEnd;
+- (void)handleHeadphonesUnplugged;
 @end
+
+static BOOL isPadDevice(void) {
+    return ([[[UIDevice currentDevice] model] rangeOfString:@"iPad"].location != NSNotFound);
+}
 
 static BOOL isReachableFromFlags(SCNetworkReachabilityFlags flags) {
     BOOL reachable = ((flags & kSCNetworkReachabilityFlagsReachable) != 0);
@@ -53,10 +65,23 @@ static BOOL isReachableFromFlags(SCNetworkReachabilityFlags flags) {
 }
 
 static void reachabilityCallback(SCNetworkReachabilityRef target, SCNetworkReachabilityFlags flags, void *info) {
-    PlayerViewController *vc = (__bridge PlayerViewController *)info;
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [vc handleReachabilityFlags:flags];
-    });
+    PlayerViewController *vc = (PlayerViewController *)info;
+    NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+    [vc performSelectorOnMainThread:@selector(handleReachabilityNumber:)
+                         withObject:[NSNumber numberWithUnsignedInt:(unsigned int)flags]
+                      waitUntilDone:NO];
+    [pool release];
+}
+
+static void audioInterruptionCallback(void *inClientData, UInt32 inInterruptionState) {
+    PlayerViewController *vc = (PlayerViewController *)inClientData;
+    NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+    if (inInterruptionState == kAudioSessionBeginInterruption) {
+        [vc performSelectorOnMainThread:@selector(handleAudioInterruptionBegin) withObject:nil waitUntilDone:NO];
+    } else if (inInterruptionState == kAudioSessionEndInterruption) {
+        [vc performSelectorOnMainThread:@selector(handleAudioInterruptionEnd) withObject:nil waitUntilDone:NO];
+    }
+    [pool release];
 }
 
 static void audioRouteChangeCallback(void *inClientData, AudioSessionPropertyID inID, UInt32 inDataSize, const void *inData) {
@@ -67,12 +92,10 @@ static void audioRouteChangeCallback(void *inClientData, AudioSessionPropertyID 
     SInt32 reason = 0;
     CFNumberGetValue(reasonNum, kCFNumberSInt32Type, &reason);
     if (reason == kAudioSessionRouteChangeReason_OldDeviceUnavailable) {
-        PlayerViewController *vc = (__bridge PlayerViewController *)inClientData;
-        dispatch_async(dispatch_get_main_queue(), ^{
-            if (vc.isPlaying) {
-                [vc stopStream];
-            }
-        });
+        PlayerViewController *vc = (PlayerViewController *)inClientData;
+        NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+        [vc performSelectorOnMainThread:@selector(handleHeadphonesUnplugged) withObject:nil waitUntilDone:NO];
+        [pool release];
     }
 }
 
@@ -84,654 +107,413 @@ static void audioRouteChangeCallback(void *inClientData, AudioSessionPropertyID 
     return [UIImage imageWithContentsOfFile:path];
 }
 
-- (UIImage *)downsampledImageNamed:(NSString *)name ofType:(NSString *)ext maxPixelSize:(CGFloat)maxPixelSize {
-    NSString *path = [[NSBundle mainBundle] pathForResource:name ofType:ext];
-    if (!path) return nil;
-    NSURL *url = [NSURL fileURLWithPath:path];
-    NSDictionary *srcOpts = [NSDictionary dictionaryWithObject:(__bridge id)kCFBooleanFalse
-                                                        forKey:(__bridge id)kCGImageSourceShouldCache];
-    CGImageSourceRef src = CGImageSourceCreateWithURL((__bridge CFURLRef)url, (__bridge CFDictionaryRef)srcOpts);
-    if (!src) return [UIImage imageWithContentsOfFile:path];
-
-    NSDictionary *thumbOpts = [NSDictionary dictionaryWithObjectsAndKeys:
-                               (__bridge id)kCFBooleanTrue, (__bridge id)kCGImageSourceCreateThumbnailFromImageAlways,
-                               (__bridge id)kCFBooleanTrue, (__bridge id)kCGImageSourceCreateThumbnailWithTransform,
-                               (__bridge id)kCFBooleanFalse, (__bridge id)kCGImageSourceShouldCache,
-                               [NSNumber numberWithInt:(int)maxPixelSize], (__bridge id)kCGImageSourceThumbnailMaxPixelSize,
-                               nil];
-    CGImageRef cgImg = CGImageSourceCreateThumbnailAtIndex(src, 0, (__bridge CFDictionaryRef)thumbOpts);
-    CFRelease(src);
-    if (!cgImg) return [UIImage imageWithContentsOfFile:path];
-
-    UIImage *result = [UIImage imageWithCGImage:cgImg scale:[[UIScreen mainScreen] scale] orientation:UIImageOrientationUp];
-    CGImageRelease(cgImg);
-    return result;
+- (void)loadView {
+    PlayerContainerView *container = [[PlayerContainerView alloc] initWithFrame:[[UIScreen mainScreen] applicationFrame]];
+    container.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    container.layoutTarget = self;
+    self.view = container;
+    [container release];
 }
 
-- (UIImage *)cropImage:(UIImage *)image rect:(CGRect)rect scale:(CGFloat)scale {
-    CGImageRef cgRef = image.CGImage;
-    if (!cgRef) return image;
-    CGImageRef cropped = CGImageCreateWithImageInRect(cgRef, rect);
-    if (!cropped) return image;
-    UIImage *result = [UIImage imageWithCGImage:cropped scale:scale orientation:UIImageOrientationUp];
-    CGImageRelease(cropped);
-    return result;
-}
-
-- (void)closeGifSource {
-    if (_gifSource) {
-        CFRelease(_gifSource);
-        _gifSource = NULL;
-    }
-    self.gifFrameCount = 0;
-}
-
-- (void)openGifSource {
-    if (_gifSource) return;
-    NSString *path = [[NSBundle mainBundle] pathForResource:@"record" ofType:@"gif"];
-    if (!path) return;
-    NSURL *url = [NSURL fileURLWithPath:path];
-    NSDictionary *srcOpts = [NSDictionary dictionaryWithObject:(__bridge id)kCFBooleanFalse
-                                                        forKey:(__bridge id)kCGImageSourceShouldCache];
-    _gifSource = CGImageSourceCreateWithURL((__bridge CFURLRef)url, (__bridge CFDictionaryRef)srcOpts);
-    if (!_gifSource) return;
-
-    self.gifFrameCount = CGImageSourceGetCount(_gifSource);
-    if (!self.gifDelays && self.gifFrameCount > 0) {
-        NSMutableArray *delays = [NSMutableArray arrayWithCapacity:self.gifFrameCount];
-        for (size_t i = 0; i < self.gifFrameCount; i++) {
-            NSTimeInterval delay = 0.1;
-            CFDictionaryRef props = CGImageSourceCopyPropertiesAtIndex(_gifSource, i, NULL);
-            if (props) {
-                NSDictionary *dict = (__bridge NSDictionary *)props;
-                NSDictionary *gifDict = [dict objectForKey:(__bridge NSString *)kCGImagePropertyGIFDictionary];
-                if (gifDict) {
-                    NSNumber *delayNum = [gifDict objectForKey:(__bridge NSString *)kCGImagePropertyGIFUnclampedDelayTime];
-                    if (!delayNum) {
-                        delayNum = [gifDict objectForKey:(__bridge NSString *)kCGImagePropertyGIFDelayTime];
-                    }
-                    if (delayNum && [delayNum doubleValue] >= 0.02) {
-                        delay = [delayNum doubleValue];
-                    }
-                }
-                CFRelease(props);
-            }
-            [delays addObject:[NSNumber numberWithDouble:delay]];
-        }
-        self.gifDelays = delays;
-    }
-}
-
-- (void)renderGifFrameAtIndex:(size_t)index {
-    if (!_gifSource || index >= self.gifFrameCount) return;
-    NSDictionary *opts = [NSDictionary dictionaryWithObjectsAndKeys:
-                          (__bridge id)kCFBooleanTrue, (__bridge id)kCGImageSourceCreateThumbnailFromImageAlways,
-                          (__bridge id)kCFBooleanTrue, (__bridge id)kCGImageSourceCreateThumbnailWithTransform,
-                          (__bridge id)kCFBooleanFalse, (__bridge id)kCGImageSourceShouldCache,
-                          [NSNumber numberWithInt:(int)self.gifMaxPixelSize], (__bridge id)kCGImageSourceThumbnailMaxPixelSize,
-                          nil];
-    CGImageRef cgImg = CGImageSourceCreateThumbnailAtIndex(_gifSource, index, (__bridge CFDictionaryRef)opts);
-    if (!cgImg) {
-        NSDictionary *fallbackOpts = [NSDictionary dictionaryWithObject:(__bridge id)kCFBooleanFalse
-                                                                 forKey:(__bridge id)kCGImageSourceShouldCache];
-        cgImg = CGImageSourceCreateImageAtIndex(_gifSource, index, (__bridge CFDictionaryRef)fallbackOpts);
-    }
-    if (cgImg) {
-        self.recordView.image = [UIImage imageWithCGImage:cgImg];
-        CGImageRelease(cgImg);
-    }
-}
-
-- (void)displayLinkTick:(CADisplayLink *)link {
-    if (!_gifSource || self.gifFrameCount <= 1) return;
-    if (self.lastDisplayTimestamp == 0.0) {
-        self.lastDisplayTimestamp = link.timestamp;
-        return;
-    }
-    CFTimeInterval dt = link.timestamp - self.lastDisplayTimestamp;
-    self.lastDisplayTimestamp = link.timestamp;
-    if (dt > 0.5 || dt < 0.0) dt = 0.0;
-
-    self.gifElapsed += dt;
-    NSTimeInterval frameDelay = 0.1;
-    if (self.gifCurrentFrame < [self.gifDelays count]) {
-        frameDelay = [[self.gifDelays objectAtIndex:self.gifCurrentFrame] doubleValue];
-    }
-    if (self.gifElapsed >= frameDelay) {
-        self.gifElapsed -= frameDelay;
-        if (self.gifElapsed > frameDelay) self.gifElapsed = 0.0;
-        self.gifCurrentFrame = (self.gifCurrentFrame + 1) % self.gifFrameCount;
-        [self renderGifFrameAtIndex:self.gifCurrentFrame];
-    }
+- (void)setupAudioSession {
+    AudioSessionInitialize(NULL, NULL, audioInterruptionCallback, self);
+    UInt32 category = kAudioSessionCategory_MediaPlayback;
+    AudioSessionSetProperty(kAudioSessionProperty_AudioCategory, sizeof(category), &category);
+    AudioSessionAddPropertyListener(kAudioSessionProperty_AudioRouteChange, audioRouteChangeCallback, self);
 }
 
 - (void)setupReachability {
-    self.networkReachable = YES;
+    _networkReachable = YES;
     _reachability = SCNetworkReachabilityCreateWithName(NULL, kStreamHost);
     if (!_reachability) return;
 
     SCNetworkReachabilityFlags flags = 0;
     if (SCNetworkReachabilityGetFlags(_reachability, &flags)) {
-        self.networkReachable = isReachableFromFlags(flags);
+        _networkReachable = isReachableFromFlags(flags);
     }
 
-    SCNetworkReachabilityContext ctx = {0, (__bridge void *)self, NULL, NULL, NULL};
+    SCNetworkReachabilityContext ctx = {0, self, NULL, NULL, NULL};
     if (SCNetworkReachabilitySetCallback(_reachability, reachabilityCallback, &ctx)) {
         SCNetworkReachabilityScheduleWithRunLoop(_reachability, CFRunLoopGetMain(), kCFRunLoopCommonModes);
     }
 }
 
-- (void)handleReachabilityFlags:(SCNetworkReachabilityFlags)flags {
-    BOOL wasReachable = self.networkReachable;
-    BOOL nowReachable = isReachableFromFlags(flags);
-    self.networkReachable = nowReachable;
+- (void)showRecordFrame:(NSUInteger)index {
+    NSString *name = [NSString stringWithFormat:@"record_f%03lu", (unsigned long)index];
+    UIImage *img = [self bundleImageNamed:name ofType:@"png"];
+    if (img) {
+        _recordView.image = img;
+    }
+}
 
-    if (!self.isPlaying) return;
+- (void)stopRecordAnimation {
+    if (_animTimer) {
+        [_animTimer invalidate];
+        [_animTimer release];
+        _animTimer = nil;
+    }
+}
 
-    if (!nowReachable) {
-        [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(reconnectStream) object:nil];
-        [self.playButton setTitle:@"Waiting for Wi-Fi..." forState:UIControlStateNormal];
-        [self updateAnimationState];
-    } else if (!wasReachable) {
-        self.reconnectAttempt = 0;
-        [self startStream];
+- (void)scheduleNextFrameTimer {
+    [self stopRecordAnimation];
+    if ([_frameDelays count] <= 1) return;
+    if (!_isPlaying || !_isStreamAudible || !_isAppActive) return;
+
+    NSTimeInterval delay = 0.1;
+    if (_currentFrame < [_frameDelays count]) {
+        delay = [[_frameDelays objectAtIndex:_currentFrame] doubleValue];
+        if (delay < 0.03) delay = 0.03;
+    }
+    _animTimer = [[NSTimer scheduledTimerWithTimeInterval:delay
+                                                   target:self
+                                                 selector:@selector(advanceRecordFrame:)
+                                                 userInfo:nil
+                                                  repeats:NO] retain];
+}
+
+- (void)advanceRecordFrame:(NSTimer *)timer {
+    if (!_isPlaying || !_isStreamAudible || !_isAppActive || [_frameDelays count] == 0) {
+        [self stopRecordAnimation];
+        return;
+    }
+    _currentFrame = (_currentFrame + 1) % [_frameDelays count];
+    [self showRecordFrame:_currentFrame];
+    [self scheduleNextFrameTimer];
+}
+
+- (void)updateAnimationState {
+    if (_isPlaying && _isStreamAudible && _isAppActive && _networkReachable) {
+        if (!_animTimer) {
+            [self scheduleNextFrameTimer];
+        }
+    } else {
+        [self stopRecordAnimation];
     }
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    _isAppActive = YES;
 
-    [[AVAudioSession sharedInstance] setDelegate:self];
-    AudioSessionAddPropertyListener(kAudioSessionProperty_AudioRouteChange, audioRouteChangeCallback, (__bridge void *)self);
+    [self setupAudioSession];
     [self setupReachability];
 
     NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
-    [nc addObserver:self selector:@selector(appDidEnterBackground) name:UIApplicationDidEnterBackgroundNotification object:nil];
-    [nc addObserver:self selector:@selector(appWillEnterForeground) name:UIApplicationWillEnterForegroundNotification object:nil];
+    [nc addObserver:self selector:@selector(appWillResignActive) name:UIApplicationWillResignActiveNotification object:nil];
+    [nc addObserver:self selector:@selector(appDidBecomeActive) name:UIApplicationDidBecomeActiveNotification object:nil];
 
-    BOOL isPad = (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad);
-    CGFloat screenScale = [[UIScreen mainScreen] scale];
-    CGFloat bgScale = isPad ? 1.0 : 2.0;
-    self.gifMaxPixelSize = (isPad ? 410.0 : 280.0) * screenScale;
+    BOOL isPad = isPadDevice();
+    UIImage *stripesImg = [self bundleImageNamed:(isPad ? @"stripes" : @"stripes_phone") ofType:@"png"];
+    if (!stripesImg) stripesImg = [self bundleImageNamed:@"stripes" ofType:@"png"];
 
-    UIImage *stripesRaw = [self bundleImageNamed:@"stripes" ofType:@"png"];
-    UIImage *bgRaw = [self bundleImageNamed:@"bg" ofType:@"png"];
-
-    if (stripesRaw && stripesRaw.CGImage) {
-        UIImage *scaledStripes = [UIImage imageWithCGImage:stripesRaw.CGImage scale:bgScale orientation:UIImageOrientationUp];
-        self.view.backgroundColor = [UIColor colorWithPatternImage:scaledStripes];
-    } else if (bgRaw && bgRaw.CGImage) {
-        CGFloat imgW = (CGFloat)CGImageGetWidth(bgRaw.CGImage);
-        CGFloat imgH = (CGFloat)CGImageGetHeight(bgRaw.CGImage);
-        CGFloat stripeStartX = (CGFloat)(int)(imgW * 0.48);
-        CGRect stripeRect = CGRectMake(stripeStartX, 0, imgW - stripeStartX, imgH);
-        UIImage *stripesOnly = [self cropImage:bgRaw rect:stripeRect scale:bgScale];
-        self.view.backgroundColor = [UIColor colorWithPatternImage:stripesOnly];
+    if (stripesImg) {
+        self.view.backgroundColor = [UIColor colorWithPatternImage:stripesImg];
     } else {
-        self.view.backgroundColor = [UIColor colorWithRed:0.08 green:0.07 blue:0.06 alpha:1.0];
+        self.view.backgroundColor = [UIColor colorWithRed:0.08f green:0.07f blue:0.06f alpha:1.0f];
     }
 
-    if (bgRaw && bgRaw.CGImage) {
-        CGFloat imgH = (CGFloat)CGImageGetHeight(bgRaw.CGImage);
-        self.topBannerHeight = imgH / bgScale;
-        UIImage *scaledBanner = [UIImage imageWithCGImage:bgRaw.CGImage scale:bgScale orientation:UIImageOrientationUp];
-        self.topBanner = [[UIImageView alloc] initWithImage:scaledBanner];
-        self.topBanner.contentMode = UIViewContentModeTopLeft;
-        self.topBanner.clipsToBounds = YES;
-        self.topBanner.opaque = YES;
-        [self.view addSubview:self.topBanner];
+    UIImage *bannerImg = [self bundleImageNamed:(isPad ? @"bg" : @"bg_phone") ofType:@"png"];
+    if (!bannerImg) bannerImg = [self bundleImageNamed:@"bg" ofType:@"png"];
+    if (bannerImg) {
+        _topBannerHeight = bannerImg.size.height;
+        _topBanner = [[UIImageView alloc] initWithImage:bannerImg];
+        _topBanner.contentMode = UIViewContentModeTopLeft;
+        _topBanner.clipsToBounds = YES;
+        _topBanner.opaque = YES;
+        [self.view addSubview:_topBanner];
     }
 
-    CGFloat logoMaxPx = (isPad ? 520.0 : 320.0) * screenScale;
-    UIImage *logoImage = [self downsampledImageNamed:@"logo" ofType:@"png" maxPixelSize:logoMaxPx];
-    self.logoView = [[UIImageView alloc] initWithImage:logoImage];
-    self.logoView.contentMode = UIViewContentModeScaleAspectFit;
-    [self.view addSubview:self.logoView];
+    _logoView = [[UIImageView alloc] initWithImage:[self bundleImageNamed:@"logo" ofType:@"png"]];
+    _logoView.contentMode = UIViewContentModeScaleAspectFit;
+    [self.view addSubview:_logoView];
 
-    self.recordView = [[UIImageView alloc] initWithFrame:CGRectZero];
-    self.recordView.contentMode = UIViewContentModeScaleAspectFit;
-    [self openGifSource];
-    [self renderGifFrameAtIndex:0];
-    [self.view addSubview:self.recordView];
+    NSString *delaysPath = [[NSBundle mainBundle] pathForResource:@"record_delays" ofType:@"plist"];
+    if (delaysPath) {
+        _frameDelays = [[NSArray alloc] initWithContentsOfFile:delaysPath];
+    }
 
-    self.trackLabel = [[UILabel alloc] initWithFrame:CGRectZero];
-    self.trackLabel.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.55];
-    self.trackLabel.textColor = [UIColor colorWithRed:0.96 green:0.92 blue:0.82 alpha:1.0];
-    self.trackLabel.font = [UIFont boldSystemFontOfSize:(isPad ? 16.0 : 13.0)];
-    self.trackLabel.textAlignment = UITextAlignmentCenter;
-    self.trackLabel.lineBreakMode = UILineBreakModeTailTruncation;
-    self.trackLabel.layer.cornerRadius = 8.0;
-    self.trackLabel.layer.masksToBounds = YES;
-    self.trackLabel.hidden = YES;
-    [self.view addSubview:self.trackLabel];
+    _recordView = [[UIImageView alloc] initWithFrame:CGRectZero];
+    _recordView.contentMode = UIViewContentModeScaleAspectFit;
+    [self showRecordFrame:0];
+    [self.view addSubview:_recordView];
 
-    self.playButton = [UIButton buttonWithType:UIButtonTypeRoundedRect];
-    self.playButton.titleLabel.font = [UIFont boldSystemFontOfSize:(isPad ? 22.0 : 19.0)];
-    [self.playButton setTitle:@"Play" forState:UIControlStateNormal];
-    [self.playButton addTarget:self action:@selector(togglePlayback) forControlEvents:UIControlEventTouchUpInside];
-    [self.view addSubview:self.playButton];
+    _trackLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+    _trackLabel.backgroundColor = [UIColor colorWithWhite:0.0f alpha:0.55f];
+    _trackLabel.textColor = [UIColor colorWithRed:0.96f green:0.92f blue:0.82f alpha:1.0f];
+    _trackLabel.font = [UIFont boldSystemFontOfSize:(isPad ? 16.0f : 13.0f)];
+    _trackLabel.textAlignment = UITextAlignmentCenter;
+    _trackLabel.lineBreakMode = UILineBreakModeTailTruncation;
+    _trackLabel.layer.cornerRadius = 8.0f;
+    _trackLabel.layer.masksToBounds = YES;
+    _trackLabel.hidden = YES;
+    [self.view addSubview:_trackLabel];
 
-    self.volumeView = [[MPVolumeView alloc] initWithFrame:CGRectZero];
-    [self.view addSubview:self.volumeView];
+    _playButton = [[UIButton buttonWithType:UIButtonTypeRoundedRect] retain];
+    _playButton.titleLabel.font = [UIFont boldSystemFontOfSize:(isPad ? 22.0f : 19.0f)];
+    [UIApplication sharedApplication].networkActivityIndicatorVisible = NO;
+    [_playButton setTitle:@"Play" forState:UIControlStateNormal];
+    [_playButton addTarget:self action:@selector(togglePlayback) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:_playButton];
 
-    self.displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(displayLinkTick:)];
-    self.displayLink.frameInterval = 2;
-    self.displayLink.paused = YES;
-    [self.displayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
+    _volumeView = [[MPVolumeView alloc] initWithFrame:CGRectZero];
+    [self.view addSubview:_volumeView];
+
+    [self layoutPlayerSubviews];
 }
 
-- (void)viewDidAppear:(BOOL)animated {
-    [super viewDidAppear:animated];
-    [[UIApplication sharedApplication] beginReceivingRemoteControlEvents];
-    [self becomeFirstResponder];
-}
-
-- (void)viewWillLayoutSubviews {
-    [super viewWillLayoutSubviews];
-
+- (void)layoutPlayerSubviews {
     CGFloat w = self.view.bounds.size.width;
     CGFloat h = self.view.bounds.size.height;
-    BOOL isPad = (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad);
+    BOOL isPad = isPadDevice();
 
-    if (self.topBanner) {
-        self.topBanner.frame = CGRectMake(0, 0, w, self.topBannerHeight);
+    if (_topBanner) {
+        _topBanner.frame = CGRectMake(0.0f, 0.0f, w, _topBannerHeight);
     }
 
     if (isPad) {
-        BOOL compactHeight = (h < 800.0);
-        CGFloat logoW = MIN(w - 60.0, 520.0);
-        CGFloat logoH = compactHeight ? 125.0 : 165.0;
-        CGFloat logoY = compactHeight ? 14.0 : 24.0;
-        self.logoView.frame = CGRectMake((w - logoW) / 2.0, logoY, logoW, logoH);
+        BOOL compactHeight = (h < 800.0f);
+        CGFloat logoW = MIN(w - 60.0f, 520.0f);
+        CGFloat logoH = compactHeight ? 125.0f : 165.0f;
+        CGFloat logoY = compactHeight ? 14.0f : 24.0f;
+        _logoView.frame = CGRectMake((w - logoW) / 2.0f, logoY, logoW, logoH);
 
-        CGFloat volY = h - (compactHeight ? 54.0 : 65.0);
-        self.volumeView.frame = CGRectMake((w - 300.0) / 2.0, volY, 300.0, 34.0);
+        CGFloat volY = h - (compactHeight ? 54.0f : 65.0f);
+        _volumeView.frame = CGRectMake((w - 300.0f) / 2.0f, volY, 300.0f, 34.0f);
 
-        CGFloat playY = h - (compactHeight ? 120.0 : 135.0);
-        self.playButton.frame = CGRectMake((w - 220.0) / 2.0, playY, 220.0, 54.0);
+        CGFloat playY = h - (compactHeight ? 120.0f : 135.0f);
+        _playButton.frame = CGRectMake((w - 220.0f) / 2.0f, playY, 220.0f, 54.0f);
 
-        CGFloat trackH = compactHeight ? 28.0 : 30.0;
-        CGFloat trackW = MIN(w - 80.0, 520.0);
-        CGFloat trackY = playY - trackH - 10.0;
-        self.trackLabel.frame = CGRectMake((w - trackW) / 2.0, trackY, trackW, trackH);
+        CGFloat trackH = compactHeight ? 28.0f : 30.0f;
+        CGFloat trackW = MIN(w - 80.0f, 520.0f);
+        CGFloat trackY = playY - trackH - 10.0f;
+        _trackLabel.frame = CGRectMake((w - trackW) / 2.0f, trackY, trackW, trackH);
 
-        CGFloat topBound = logoY + logoH + 10.0;
-        CGFloat availableH = trackY - topBound - 10.0;
-        CGFloat gifSize = MIN(w - 80.0, availableH);
-        if (gifSize > 410.0) gifSize = 410.0;
-        if (gifSize < 220.0) gifSize = 220.0;
-        CGFloat gifY = topBound + (availableH - gifSize) / 2.0;
-        self.recordView.frame = CGRectMake((w - gifSize) / 2.0, gifY, gifSize, gifSize);
+        CGFloat topBound = logoY + logoH + 10.0f;
+        CGFloat availableH = trackY - topBound - 10.0f;
+        CGFloat gifSize = MIN(w - 80.0f, availableH);
+        if (gifSize > 410.0f) gifSize = 410.0f;
+        if (gifSize < 220.0f) gifSize = 220.0f;
+        CGFloat gifY = topBound + (availableH - gifSize) / 2.0f;
+        _recordView.frame = CGRectMake((w - gifSize) / 2.0f, gifY, gifSize, gifSize);
     } else if (w > h) {
-        CGFloat margin = 14.0;
-        CGFloat gifSize = MIN(h - 24.0, w * 0.44);
-        self.recordView.frame = CGRectMake(margin, (h - gifSize) / 2.0, gifSize, gifSize);
+        CGFloat margin = 14.0f;
+        CGFloat gifSize = MIN(h - 24.0f, w * 0.44f);
+        _recordView.frame = CGRectMake(margin, (h - gifSize) / 2.0f, gifSize, gifSize);
 
-        CGFloat rightX = margin + gifSize + 14.0;
+        CGFloat rightX = margin + gifSize + 14.0f;
         CGFloat rightW = w - rightX - margin;
-        CGFloat logoH = MIN(84.0, h * 0.30);
-        self.logoView.frame = CGRectMake(rightX, 10.0, rightW, logoH);
+        CGFloat logoH = MIN(84.0f, h * 0.30f);
+        _logoView.frame = CGRectMake(rightX, 10.0f, rightW, logoH);
 
-        CGFloat trackY = logoH + 16.0;
-        self.trackLabel.frame = CGRectMake(rightX, trackY, rightW, 24.0);
+        CGFloat trackY = logoH + 16.0f;
+        _trackLabel.frame = CGRectMake(rightX, trackY, rightW, 24.0f);
 
-        CGFloat btnW = MIN(190.0, rightW);
-        CGFloat playY = trackY + 32.0;
-        self.playButton.frame = CGRectMake(rightX + (rightW - btnW) / 2.0, playY, btnW, 42.0);
+        CGFloat btnW = MIN(190.0f, rightW);
+        CGFloat playY = trackY + 32.0f;
+        _playButton.frame = CGRectMake(rightX + (rightW - btnW) / 2.0f, playY, btnW, 42.0f);
 
-        CGFloat volW = MIN(240.0, rightW);
-        CGFloat volY = MIN(h - 38.0, playY + 54.0);
-        self.volumeView.frame = CGRectMake(rightX + (rightW - volW) / 2.0, volY, volW, 30.0);
+        CGFloat volW = MIN(240.0f, rightW);
+        CGFloat volY = MIN(h - 38.0f, playY + 54.0f);
+        _volumeView.frame = CGRectMake(rightX + (rightW - volW) / 2.0f, volY, volW, 30.0f);
     } else {
-        BOOL tallPhone = (h >= 500.0);
-        CGFloat logoW = w - 36.0;
-        CGFloat logoH = tallPhone ? 96.0 : 80.0;
-        CGFloat logoY = tallPhone ? 12.0 : 8.0;
-        self.logoView.frame = CGRectMake((w - logoW) / 2.0, logoY, logoW, logoH);
+        CGFloat logoW = w - 36.0f;
+        CGFloat logoH = 82.0f;
+        CGFloat logoY = 8.0f;
+        _logoView.frame = CGRectMake((w - logoW) / 2.0f, logoY, logoW, logoH);
 
-        CGFloat volW = w - 44.0;
-        CGFloat volY = h - (tallPhone ? 44.0 : 40.0);
-        self.volumeView.frame = CGRectMake((w - volW) / 2.0, volY, volW, 30.0);
+        CGFloat volW = w - 44.0f;
+        CGFloat volY = h - 40.0f;
+        _volumeView.frame = CGRectMake((w - volW) / 2.0f, volY, volW, 30.0f);
 
-        CGFloat playH = tallPhone ? 44.0 : 42.0;
-        CGFloat playY = h - (tallPhone ? 104.0 : 94.0);
-        self.playButton.frame = CGRectMake((w - 190.0) / 2.0, playY, 190.0, playH);
+        CGFloat playY = h - 94.0f;
+        _playButton.frame = CGRectMake((w - 190.0f) / 2.0f, playY, 190.0f, 42.0f);
 
-        CGFloat trackW = w - 32.0;
-        CGFloat trackY = playY - 30.0;
-        self.trackLabel.frame = CGRectMake((w - trackW) / 2.0, trackY, trackW, 24.0);
+        CGFloat trackW = w - 32.0f;
+        CGFloat trackY = playY - 30.0f;
+        _trackLabel.frame = CGRectMake((w - trackW) / 2.0f, trackY, trackW, 24.0f);
 
-        CGFloat topBound = logoY + logoH + 6.0;
-        CGFloat availableH = trackY - topBound - 8.0;
-        CGFloat gifSize = MIN(w - 48.0, availableH);
-        if (gifSize < 140.0) gifSize = 140.0;
-        CGFloat gifY = topBound + (availableH - gifSize) / 2.0;
-        self.recordView.frame = CGRectMake((w - gifSize) / 2.0, gifY, gifSize, gifSize);
+        CGFloat topBound = logoY + logoH + 6.0f;
+        CGFloat availableH = trackY - topBound - 8.0f;
+        CGFloat gifSize = MIN(w - 48.0f, availableH);
+        if (gifSize < 140.0f) gifSize = 140.0f;
+        CGFloat gifY = topBound + (availableH - gifSize) / 2.0f;
+        _recordView.frame = CGRectMake((w - gifSize) / 2.0f, gifY, gifSize, gifSize);
     }
 }
 
-- (void)updateAnimationState {
-    BOOL shouldAnimate = (self.isPlaying && !self.isInBackground && self.networkReachable &&
-                          self.playerItem && self.playerItem.status == AVPlayerItemStatusReadyToPlay &&
-                          !self.playerItem.playbackBufferEmpty);
-    if (shouldAnimate) {
-        if (!_gifSource) {
-            [self openGifSource];
-        }
-        if (self.displayLink.paused) {
-            self.lastDisplayTimestamp = 0.0;
-            self.displayLink.paused = NO;
-        }
-    } else {
-        self.displayLink.paused = YES;
-        self.lastDisplayTimestamp = 0.0;
-    }
-}
-
-- (MPMediaItemArtwork *)nowPlayingArtwork {
-    if (!self.cachedArtwork) {
-        UIImage *artImage = [self bundleImageNamed:@"cover" ofType:@"png"];
-        if (!artImage) {
-            artImage = [self bundleImageNamed:@"Icon-72@2x" ofType:@"png"];
-        }
-        if (artImage) {
-            self.cachedArtwork = [[MPMediaItemArtwork alloc] initWithImage:artImage];
-        }
-    }
-    return self.cachedArtwork;
-}
-
-- (void)updateNowPlayingInfoWithRate:(double)rate {
-    Class centerClass = NSClassFromString(@"MPNowPlayingInfoCenter");
-    if (!centerClass) return;
-
-    NSMutableDictionary *info = [NSMutableDictionary dictionary];
-    if ([self.currentTrackTitle length] > 0) {
-        [info setObject:self.currentTrackTitle forKey:MPMediaItemPropertyTitle];
-        [info setObject:@"Seeburg 1000" forKey:MPMediaItemPropertyArtist];
-    } else {
-        [info setObject:@"Seeburg 1000" forKey:MPMediaItemPropertyTitle];
-        [info setObject:@"Background Music Library" forKey:MPMediaItemPropertyArtist];
-    }
-    [info setObject:[NSNumber numberWithDouble:rate] forKey:MPNowPlayingInfoPropertyPlaybackRate];
-
-    MPMediaItemArtwork *artwork = [self nowPlayingArtwork];
-    if (artwork) {
-        [info setObject:artwork forKey:MPMediaItemPropertyArtwork];
-    }
-
-    [[centerClass defaultCenter] setNowPlayingInfo:info];
-}
-
-- (void)updateTrackDisplay:(NSString *)title {
-    NSString *trimmed = [title stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    if ([trimmed length] > 0) {
-        self.currentTrackTitle = trimmed;
-        self.trackLabel.text = [NSString stringWithFormat:@"  %@  ", trimmed];
-        self.trackLabel.hidden = NO;
-    } else {
-        self.currentTrackTitle = nil;
-        self.trackLabel.text = nil;
-        self.trackLabel.hidden = YES;
-    }
-    [self updateNowPlayingInfoWithRate:(self.isPlaying ? 1.0 : 0.0)];
-}
-
-- (void)teardownPlayer {
+- (void)teardownStreamer {
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(reconnectStream) object:nil];
-
-    if (self.playerItem) {
-        [[NSNotificationCenter defaultCenter] removeObserver:self name:AVPlayerItemFailedToPlayToEndTimeNotification object:self.playerItem];
-        [[NSNotificationCenter defaultCenter] removeObserver:self name:AVPlayerItemDidPlayToEndTimeNotification object:self.playerItem];
-        [self.playerItem removeObserver:self forKeyPath:@"status" context:kPlayerItemStatusContext];
-        [self.playerItem removeObserver:self forKeyPath:@"playbackBufferEmpty" context:kPlayerItemBufferEmptyContext];
-        [self.playerItem removeObserver:self forKeyPath:@"playbackLikelyToKeepUp" context:kPlayerItemKeepUpContext];
-        [self.playerItem removeObserver:self forKeyPath:@"timedMetadata" context:kPlayerItemTimedMetadataContext];
-        self.playerItem = nil;
+    if (_streamer) {
+        _streamer.delegate = nil;
+        [_streamer stop];
+        [_streamer release];
+        _streamer = nil;
     }
-
-    if (self.player) {
-        [self.player pause];
-        self.player = nil;
-    }
+    _isStreamAudible = NO;
 }
 
 - (void)startStream {
-    [self teardownPlayer];
+    [self teardownStreamer];
+    _isPlaying = YES;
 
-    self.isPlaying = YES;
-
-    if (!self.networkReachable) {
-        [self.playButton setTitle:@"Waiting for Wi-Fi..." forState:UIControlStateNormal];
+    if (!_networkReachable) {
+        [UIApplication sharedApplication].networkActivityIndicatorVisible = NO;
+        [_playButton setTitle:@"Waiting for Wi-Fi..." forState:UIControlStateNormal];
         [self updateAnimationState];
         return;
     }
 
-    [[AVAudioSession sharedInstance] setActive:YES error:nil];
+    AudioSessionSetActive(true);
 
     NSURL *url = [NSURL URLWithString:kStreamURL];
-    self.playerItem = [AVPlayerItem playerItemWithURL:url];
-    [self.playerItem addObserver:self forKeyPath:@"status" options:NSKeyValueObservingOptionNew context:kPlayerItemStatusContext];
-    [self.playerItem addObserver:self forKeyPath:@"playbackBufferEmpty" options:NSKeyValueObservingOptionNew context:kPlayerItemBufferEmptyContext];
-    [self.playerItem addObserver:self forKeyPath:@"playbackLikelyToKeepUp" options:NSKeyValueObservingOptionNew context:kPlayerItemKeepUpContext];
-    [self.playerItem addObserver:self forKeyPath:@"timedMetadata" options:NSKeyValueObservingOptionNew context:kPlayerItemTimedMetadataContext];
+    _streamer = [[SeeburgStreamer alloc] initWithURL:url];
+    _streamer.delegate = self;
+    [_streamer start];
 
-    NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
-    [nc addObserver:self selector:@selector(streamInterruptedOrEnded:) name:AVPlayerItemFailedToPlayToEndTimeNotification object:self.playerItem];
-    [nc addObserver:self selector:@selector(streamInterruptedOrEnded:) name:AVPlayerItemDidPlayToEndTimeNotification object:self.playerItem];
-
-    self.player = [AVPlayer playerWithPlayerItem:self.playerItem];
-    [self.player play];
-
-    [self.playButton setTitle:@"Connecting..." forState:UIControlStateNormal];
-    [self updateNowPlayingInfoWithRate:1.0];
+    [UIApplication sharedApplication].networkActivityIndicatorVisible = YES;
+    [_playButton setTitle:@"Connecting..." forState:UIControlStateNormal];
+    [self updateAnimationState];
 }
 
 - (void)stopStream {
-    self.isPlaying = NO;
-    self.reconnectAttempt = 0;
-    [self teardownPlayer];
-    [self.playButton setTitle:@"Play" forState:UIControlStateNormal];
-    [self updateTrackDisplay:nil];
+    _isPlaying = NO;
+    _reconnectAttempt = 0;
+    [self teardownStreamer];
+    [UIApplication sharedApplication].networkActivityIndicatorVisible = NO;
+    [_playButton setTitle:@"Play" forState:UIControlStateNormal];
+    _trackLabel.text = nil;
+    _trackLabel.hidden = YES;
     [self updateAnimationState];
-    [[AVAudioSession sharedInstance] setActive:NO withFlags:AVAudioSessionSetActiveFlags_NotifyOthersOnDeactivation error:nil];
+    AudioSessionSetActive(false);
 }
 
 - (NSTimeInterval)nextBackoffDelay {
     static const NSTimeInterval kDelays[] = {3.0, 6.0, 15.0, 30.0};
-    NSInteger idx = self.reconnectAttempt;
+    NSInteger idx = _reconnectAttempt;
     if (idx < 0) idx = 0;
     if (idx > 3) idx = 3;
-    self.reconnectAttempt++;
+    _reconnectAttempt++;
     return kDelays[idx];
 }
 
 - (void)reconnectStream {
-    if (!self.isPlaying || !self.networkReachable) return;
+    if (!_isPlaying || !_networkReachable) return;
     [self startStream];
 }
 
 - (void)scheduleReconnectWithBackoff {
-    if (!self.isPlaying) return;
+    if (!_isPlaying) return;
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(reconnectStream) object:nil];
-    if (!self.networkReachable) {
-        [self.playButton setTitle:@"Waiting for Wi-Fi..." forState:UIControlStateNormal];
+    if (!_networkReachable) {
+        [UIApplication sharedApplication].networkActivityIndicatorVisible = NO;
+        [_playButton setTitle:@"Waiting for Wi-Fi..." forState:UIControlStateNormal];
         return;
     }
-    NSTimeInterval delay = [self nextBackoffDelay];
-    [self performSelector:@selector(reconnectStream) withObject:nil afterDelay:delay];
+    [self performSelector:@selector(reconnectStream) withObject:nil afterDelay:[self nextBackoffDelay]];
 }
 
 - (void)togglePlayback {
-    if (self.isPlaying) {
+    if (_isPlaying) {
         [self stopStream];
     } else {
-        self.reconnectAttempt = 0;
+        _reconnectAttempt = 0;
         [self startStream];
     }
 }
 
-- (void)streamInterruptedOrEnded:(NSNotification *)note {
-    if (!self.isPlaying) return;
-    dispatch_async(dispatch_get_main_queue(), ^{
-        if (!self.isPlaying) return;
-        [self.playButton setTitle:(self.networkReachable ? @"Reconnecting..." : @"Waiting for Wi-Fi...") forState:UIControlStateNormal];
-        [self updateAnimationState];
-        [self scheduleReconnectWithBackoff];
-    });
-}
-
-- (void)handleTimedMetadata:(NSArray *)metadata {
-    if (![metadata count]) return;
-    NSString *foundTitle = nil;
-    for (AVMetadataItem *item in metadata) {
-        NSString *val = [item stringValue];
-        if ([val length] == 0) continue;
-        NSString *keyDesc = [NSString stringWithFormat:@"%@", item.key];
-        if ([[item commonKey] isEqualToString:AVMetadataCommonKeyTitle] ||
-            [keyDesc rangeOfString:@"StreamTitle"].location != NSNotFound) {
-            foundTitle = val;
-            break;
-        }
-        if (!foundTitle) {
-            foundTitle = val;
-        }
-    }
-    if ([foundTitle length] > 0) {
-        [self updateTrackDisplay:foundTitle];
-    }
-}
-
-- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
-    if (context == kPlayerItemStatusContext) {
-        AVPlayerItemStatus status = self.playerItem.status;
-        dispatch_async(dispatch_get_main_queue(), ^{
-            if (!self.isPlaying) return;
-            if (status == AVPlayerItemStatusReadyToPlay) {
-                self.reconnectAttempt = 0;
-                [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(reconnectStream) object:nil];
-                [self.playButton setTitle:@"Stop" forState:UIControlStateNormal];
-                [self.player play];
-                [self updateAnimationState];
-            } else if (status == AVPlayerItemStatusFailed) {
-                [self.playButton setTitle:(self.networkReachable ? @"Reconnecting..." : @"Waiting for Wi-Fi...") forState:UIControlStateNormal];
-                [self updateAnimationState];
-                [self scheduleReconnectWithBackoff];
-            }
-        });
-    } else if (context == kPlayerItemBufferEmptyContext) {
-        BOOL empty = self.playerItem.playbackBufferEmpty;
-        dispatch_async(dispatch_get_main_queue(), ^{
-            if (!self.isPlaying || !empty) return;
-            [self.playButton setTitle:(self.networkReachable ? @"Buffering..." : @"Waiting for Wi-Fi...") forState:UIControlStateNormal];
-            [self updateAnimationState];
-            [self scheduleReconnectWithBackoff];
-        });
-    } else if (context == kPlayerItemKeepUpContext) {
-        BOOL keepUp = self.playerItem.playbackLikelyToKeepUp;
-        dispatch_async(dispatch_get_main_queue(), ^{
-            if (!self.isPlaying || !keepUp) return;
-            self.reconnectAttempt = 0;
-            [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(reconnectStream) object:nil];
-            [self.playButton setTitle:@"Stop" forState:UIControlStateNormal];
-            [self.player play];
-            [self updateAnimationState];
-        });
-    } else if (context == kPlayerItemTimedMetadataContext) {
-        NSArray *meta = [self.playerItem timedMetadata];
-        dispatch_async(dispatch_get_main_queue(), ^{
-            if (!self.isPlaying) return;
-            [self handleTimedMetadata:meta];
-        });
-    } else {
-        [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
-    }
-}
-
-- (void)appDidEnterBackground {
-    self.isInBackground = YES;
-    self.displayLink.paused = YES;
-    self.lastDisplayTimestamp = 0.0;
-    [self closeGifSource];
-}
-
-- (void)appWillEnterForeground {
-    self.isInBackground = NO;
-    [self openGifSource];
-    [self renderGifFrameAtIndex:self.gifCurrentFrame];
+- (void)streamerDidStartPlaying:(SeeburgStreamer *)streamer {
+    if (streamer != _streamer || !_isPlaying) return;
+    _reconnectAttempt = 0;
+    _isStreamAudible = YES;
+    [UIApplication sharedApplication].networkActivityIndicatorVisible = NO;
+    [_playButton setTitle:@"Stop" forState:UIControlStateNormal];
     [self updateAnimationState];
+}
+
+- (void)streamer:(SeeburgStreamer *)streamer didUpdateTrackTitle:(NSString *)title {
+    if (streamer != _streamer || !_isPlaying) return;
+    if ([title length] > 0) {
+        _trackLabel.text = [NSString stringWithFormat:@"  %@  ", title];
+        _trackLabel.hidden = NO;
+    }
+}
+
+- (void)streamerDidFail:(SeeburgStreamer *)streamer {
+    if (streamer != _streamer || !_isPlaying) return;
+    _isStreamAudible = NO;
+    [UIApplication sharedApplication].networkActivityIndicatorVisible = _networkReachable;
+    [_playButton setTitle:(_networkReachable ? @"Reconnecting..." : @"Waiting for Wi-Fi...") forState:UIControlStateNormal];
+    [self updateAnimationState];
+    [self scheduleReconnectWithBackoff];
+}
+
+- (void)handleReachabilityNumber:(NSNumber *)flagsNum {
+    SCNetworkReachabilityFlags flags = (SCNetworkReachabilityFlags)[flagsNum unsignedIntValue];
+    BOOL wasReachable = _networkReachable;
+    BOOL nowReachable = isReachableFromFlags(flags);
+    _networkReachable = nowReachable;
+
+    if (!_isPlaying) return;
+
+    if (!nowReachable) {
+        [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(reconnectStream) object:nil];
+        _isStreamAudible = NO;
+        [UIApplication sharedApplication].networkActivityIndicatorVisible = NO;
+        [_playButton setTitle:@"Waiting for Wi-Fi..." forState:UIControlStateNormal];
+        [self updateAnimationState];
+    } else if (!wasReachable) {
+        _reconnectAttempt = 0;
+        [self startStream];
+    }
+}
+
+- (void)handleAudioInterruptionBegin {
+    if (_isPlaying) {
+        [_streamer pauseOutput];
+        [self stopRecordAnimation];
+    }
+}
+
+- (void)handleAudioInterruptionEnd {
+    if (_isPlaying) {
+        AudioSessionSetActive(true);
+        [_streamer resumeOutput];
+        [self updateAnimationState];
+    }
+}
+
+- (void)handleHeadphonesUnplugged {
+    if (_isPlaying) {
+        [self stopStream];
+    }
+}
+
+- (void)appWillResignActive {
+    _isAppActive = NO;
+    [self stopRecordAnimation];
 }
 
 - (void)didReceiveMemoryWarning {
     [super didReceiveMemoryWarning];
-    if (self.isInBackground) {
-        [self closeGifSource];
-        self.cachedArtwork = nil;
+    if (!_isAppActive || !_isPlaying) {
+        [self stopRecordAnimation];
+        _recordView.image = nil;
     }
 }
 
-- (void)beginInterruption {
-    if (self.isPlaying) {
-        [self.player pause];
-        self.displayLink.paused = YES;
-        [self updateNowPlayingInfoWithRate:0.0];
+- (void)appDidBecomeActive {
+    _isAppActive = YES;
+    if (!_recordView.image) {
+        [self showRecordFrame:_currentFrame];
     }
-}
-
-- (void)endInterruptionWithFlags:(NSUInteger)flags {
-    if (self.isPlaying && (flags & AVAudioSessionInterruptionFlags_ShouldResume)) {
-        [[AVAudioSession sharedInstance] setActive:YES error:nil];
-        [self.player play];
-        [self updateAnimationState];
-        [self updateNowPlayingInfoWithRate:1.0];
-    }
-}
-
-- (BOOL)canBecomeFirstResponder {
-    return YES;
-}
-
-- (void)remoteControlReceivedWithEvent:(UIEvent *)event {
-    if (event.type != UIEventTypeRemoteControl) return;
-    switch (event.subtype) {
-        case UIEventSubtypeRemoteControlPlay:
-            if (!self.isPlaying) {
-                self.reconnectAttempt = 0;
-                [self startStream];
-            }
-            break;
-        case UIEventSubtypeRemoteControlPause:
-        case UIEventSubtypeRemoteControlStop:
-            if (self.isPlaying) [self stopStream];
-            break;
-        case UIEventSubtypeRemoteControlTogglePlayPause:
-            [self togglePlayback];
-            break;
-        default:
-            break;
-    }
+    [self updateAnimationState];
 }
 
 - (BOOL)shouldAutorotateToInterfaceOrientation:(UIInterfaceOrientation)interfaceOrientation {
-    if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
+    if (isPadDevice()) {
         return YES;
     }
     return (interfaceOrientation != UIInterfaceOrientationPortraitUpsideDown);
-}
-
-- (BOOL)shouldAutorotate {
-    return YES;
-}
-
-- (NSUInteger)supportedInterfaceOrientations {
-    NSUInteger portrait = (1 << UIInterfaceOrientationPortrait);
-    NSUInteger left = (1 << UIInterfaceOrientationLandscapeLeft);
-    NSUInteger right = (1 << UIInterfaceOrientationLandscapeRight);
-    NSUInteger upsideDown = (1 << UIInterfaceOrientationPortraitUpsideDown);
-    if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
-        return (portrait | left | right | upsideDown);
-    }
-    return (portrait | left | right);
 }
 
 - (void)dealloc {
@@ -741,12 +523,18 @@ static void audioRouteChangeCallback(void *inClientData, AudioSessionPropertyID 
         CFRelease(_reachability);
         _reachability = NULL;
     }
-    [self.displayLink invalidate];
-    [self closeGifSource];
-    AudioSessionRemovePropertyListenerWithUserData(kAudioSessionProperty_AudioRouteChange, audioRouteChangeCallback, (__bridge void *)self);
+    AudioSessionRemovePropertyListenerWithUserData(kAudioSessionProperty_AudioRouteChange, audioRouteChangeCallback, self);
     [[NSNotificationCenter defaultCenter] removeObserver:self];
-    [[AVAudioSession sharedInstance] setDelegate:nil];
-    [self teardownPlayer];
+    [self stopRecordAnimation];
+    [self teardownStreamer];
+    [_frameDelays release];
+    [_topBanner release];
+    [_logoView release];
+    [_recordView release];
+    [_trackLabel release];
+    [_playButton release];
+    [_volumeView release];
+    [super dealloc];
 }
 
 @end

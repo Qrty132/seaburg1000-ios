@@ -1,5 +1,11 @@
 #import <UIKit/UIKit.h>
 
-@interface AppDelegate : UIResponder <UIApplicationDelegate>
-@property (strong, nonatomic) UIWindow *window;
+@class PlayerViewController;
+
+@interface AppDelegate : NSObject <UIApplicationDelegate> {
+    UIWindow *_window;
+    PlayerViewController *_viewController;
+}
+@property (nonatomic, retain) UIWindow *window;
+@property (nonatomic, retain) PlayerViewController *viewController;
 @end
