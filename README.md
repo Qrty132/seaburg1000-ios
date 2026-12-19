@@ -1,13 +1,13 @@
 # Seeburg 1000 for Legacy iOS
 
-Native iOS streaming player for the Seeburg 1000 Background Music Library (`http://server10.reliastream.com/proxy/seeburg?mp=/stream`).
+Standalone native iOS streaming player for the Seeburg 1000 Background Music Library (`http://server10.reliastream.com/proxy/seeburg?mp=/stream`).
+
+## Metadata
+- **Bundle ID:** `com.epic994.seeburg1000`
+- **Author:** Evan (`Qrty132`)
+- **License:** MIT (see `LICENSE`)
+- **Packaging:** `.ipa` via Theos `make ipa FINALPACKAGE=1` (requires AppSync Unified or compatible sideloading on jailbroken devices)
 
 ## Branches
-- `main` — Universal iOS 5.0+ (`armv7`) build using `AVPlayer`, `CADisplayLink` frame-streamed GIF playback, `SCNetworkReachability` auto-reconnect, ICY `timedMetadata` track titles, and Retina icons/Lock Screen artwork.
-- `ios3-armv6` — Legacy iOS 3 (`armv6`) port (in progress).
-
-## Building an IPA
-
-    make clean ipa FINALPACKAGE=1
-
-Output: `packages/Seeburg1000.ipa` (install on jailbroken devices with AppSync Unified, Legacy iOS Kit, or an IPA installer).
+- `main` — iOS 5.0+ (`armv7`, ARC) using `AVPlayer`, `CADisplayLink` GIF frame streaming, `SCNetworkReachability` backoff, ICY `timedMetadata` titles, Retina icons, and `MPNowPlayingInfoCenter` Lock Screen artwork.
+- `ios3-armv6` — iOS 3.0+ (`armv6`, MRC) using `CFNetwork` + `AudioFileStream` + `AudioQueue`, inline ICY `StreamTitle` parsing, and pre-extracted PNG record frames.

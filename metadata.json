@@ -1,0 +1,34 @@
+{
+  "name": "Seeburg 1000",
+  "bundleIdentifier": "com.epic994.seeburg1000",
+  "author": "Evan (Qrty132)",
+  "license": "MIT",
+  "repository": "https://github.com/Qrty132/seaburg1000-ios",
+  "streamURL": "http://server10.reliastream.com/proxy/seeburg?mp=/stream",
+  "shortDescription": "Standalone native iOS streaming player for the Seeburg 1000 Background Music Library.",
+  "keywords": [
+    "ios",
+    "legacy-ios",
+    "theos",
+    "armv6",
+    "armv7",
+    "seeburg",
+    "shoutcast",
+    "icy-metadata",
+    "ipa"
+  ],
+  "variants": {
+    "main": {
+      "minimumOSVersion": "5.0",
+      "architectures": ["armv7"],
+      "artifact": "packages/Seeburg1000.ipa",
+      "audioEngine": "AVPlayer"
+    },
+    "ios3-armv6": {
+      "minimumOSVersion": "3.0",
+      "architectures": ["armv6"],
+      "artifact": "packages/Seeburg1000-iOS3-armv6.ipa",
+      "audioEngine": "CFNetwork + AudioFileStream + AudioQueue"
+    }
+  }
+}
