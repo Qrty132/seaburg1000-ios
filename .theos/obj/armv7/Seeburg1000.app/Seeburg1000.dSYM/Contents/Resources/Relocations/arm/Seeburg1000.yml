@@ -1,0 +1,207 @@
+---
+triple:          'armv7-apple-darwin'
+binary-path:     '/Users/evan/seeburg1000/.theos/obj/armv7/Seeburg1000.app/Seeburg1000'
+relocations:
+  - { offset: 0x1E, size: 0x4, addend: 0x0, symName: _main, symObjAddr: 0x0, symBinAddr: 0x90B4, symSize: 0x5C }
+  - { offset: 0x27, size: 0x4, addend: 0x0, symName: _main, symObjAddr: 0x0, symBinAddr: 0x90B4, symSize: 0x5C }
+  - { offset: 0x93, size: 0x4, addend: 0x0, symName: '-[AppDelegate application:didFinishLaunchingWithOptions:]', symObjAddr: 0x0, symBinAddr: 0x9110, symSize: 0x1B8 }
+  - { offset: 0x5D98, size: 0x4, addend: 0x0, symName: '-[AppDelegate application:didFinishLaunchingWithOptions:]', symObjAddr: 0x0, symBinAddr: 0x9110, symSize: 0x1B8 }
+  - { offset: 0x5D9C, size: 0x4, addend: 0x0, symName: '-[AppDelegate window]', symObjAddr: 0x1B8, symBinAddr: 0x92C8, symSize: 0x10 }
+  - { offset: 0x5DF0, size: 0x4, addend: 0x0, symName: '-[AppDelegate window]', symObjAddr: 0x1B8, symBinAddr: 0x92C8, symSize: 0x10 }
+  - { offset: 0x5DF4, size: 0x4, addend: 0x0, symName: '-[AppDelegate setWindow:]', symObjAddr: 0x1C8, symBinAddr: 0x92D8, symSize: 0x14 }
+  - { offset: 0x5E24, size: 0x4, addend: 0x0, symName: '-[AppDelegate setWindow:]', symObjAddr: 0x1C8, symBinAddr: 0x92D8, symSize: 0x14 }
+  - { offset: 0x5E28, size: 0x4, addend: 0x0, symName: '-[AppDelegate .cxx_destruct]', symObjAddr: 0x1DC, symBinAddr: 0x92EC, symSize: 0x14 }
+  - { offset: 0x5E61, size: 0x4, addend: 0x0, symName: '-[AppDelegate .cxx_destruct]', symObjAddr: 0x1DC, symBinAddr: 0x92EC, symSize: 0x14 }
+  - { offset: 0x65C0, size: 0x4, addend: 0x0, symName: '-[PlayerViewController bundleImageNamed:ofType:]', symObjAddr: 0x0, symBinAddr: 0x9300, symSize: 0xB2 }
+  - { offset: 0x661B, size: 0x4, addend: 0x0, symName: '-[PlayerViewController nextBackoffDelay]', symObjAddr: 0x362E, symBinAddr: 0xC92E, symSize: 0x5A }
+  - { offset: 0x661F, size: 0x4, addend: 0x0, symName: '-[PlayerViewController reconnectStream]', symObjAddr: 0x3688, symBinAddr: 0xC988, symSize: 0x46 }
+  - { offset: 0x6643, size: 0x4, addend: 0x0, symName: _nextBackoffDelay.kDelays, symObjAddr: 0x6650, symBinAddr: 0xFFE0, symSize: 0x0 }
+  - { offset: 0x66A0, size: 0x4, addend: 0x0, symName: _kPlayerItemStatusContext, symObjAddr: 0x65D8, symBinAddr: 0x11264, symSize: 0x0 }
+  - { offset: 0x66B2, size: 0x4, addend: 0x0, symName: _kPlayerItemBufferEmptyContext, symObjAddr: 0x65DC, symBinAddr: 0x11268, symSize: 0x0 }
+  - { offset: 0x66C3, size: 0x4, addend: 0x0, symName: _kPlayerItemKeepUpContext, symObjAddr: 0x65E0, symBinAddr: 0x1126C, symSize: 0x0 }
+  - { offset: 0x66D4, size: 0x4, addend: 0x0, symName: _kPlayerItemTimedMetadataContext, symObjAddr: 0x65E4, symBinAddr: 0x11270, symSize: 0x0 }
+  - { offset: 0xC7FC, size: 0x4, addend: 0x0, symName: '-[PlayerViewController bundleImageNamed:ofType:]', symObjAddr: 0x0, symBinAddr: 0x9300, symSize: 0xB2 }
+  - { offset: 0xC800, size: 0x4, addend: 0x0, symName: '-[PlayerViewController downsampledImageNamed:ofType:maxPixelSize:]', symObjAddr: 0xB2, symBinAddr: 0x93B2, symSize: 0x2AC }
+  - { offset: 0xC858, size: 0x4, addend: 0x0, symName: '-[PlayerViewController downsampledImageNamed:ofType:maxPixelSize:]', symObjAddr: 0xB2, symBinAddr: 0x93B2, symSize: 0x2AC }
+  - { offset: 0xC85C, size: 0x4, addend: 0x0, symName: '-[PlayerViewController cropImage:rect:scale:]', symObjAddr: 0x35E, symBinAddr: 0x965E, symSize: 0x92 }
+  - { offset: 0xC91C, size: 0x4, addend: 0x0, symName: '-[PlayerViewController cropImage:rect:scale:]', symObjAddr: 0x35E, symBinAddr: 0x965E, symSize: 0x92 }
+  - { offset: 0xC920, size: 0x4, addend: 0x0, symName: '-[PlayerViewController closeGifSource]', symObjAddr: 0x3F0, symBinAddr: 0x96F0, symSize: 0x38 }
+  - { offset: 0xC9A0, size: 0x4, addend: 0x0, symName: '-[PlayerViewController closeGifSource]', symObjAddr: 0x3F0, symBinAddr: 0x96F0, symSize: 0x38 }
+  - { offset: 0xC9CF, size: 0x4, addend: 0x0, symName: '-[PlayerViewController openGifSource]', symObjAddr: 0x428, symBinAddr: 0x9728, symSize: 0x378 }
+  - { offset: 0xC9D3, size: 0x4, addend: 0x0, symName: '-[PlayerViewController renderGifFrameAtIndex:]', symObjAddr: 0x7A0, symBinAddr: 0x9AA0, symSize: 0x1EC }
+  - { offset: 0xCAC2, size: 0x4, addend: 0x0, symName: '-[PlayerViewController renderGifFrameAtIndex:]', symObjAddr: 0x7A0, symBinAddr: 0x9AA0, symSize: 0x1EC }
+  - { offset: 0xCAC6, size: 0x4, addend: 0x0, symName: '-[PlayerViewController displayLinkTick:]', symObjAddr: 0x98C, symBinAddr: 0x9C8C, symSize: 0x2A8 }
+  - { offset: 0xCB37, size: 0x4, addend: 0x0, symName: '-[PlayerViewController displayLinkTick:]', symObjAddr: 0x98C, symBinAddr: 0x9C8C, symSize: 0x2A8 }
+  - { offset: 0xCB3B, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setupReachability]', symObjAddr: 0xC34, symBinAddr: 0x9F34, symSize: 0xDC }
+  - { offset: 0xCBD8, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setupReachability]', symObjAddr: 0xC34, symBinAddr: 0x9F34, symSize: 0xDC }
+  - { offset: 0xCBDC, size: 0x4, addend: 0x0, symName: _reachabilityCallback, symObjAddr: 0xD10, symBinAddr: 0xA010, symSize: 0x6A }
+  - { offset: 0xCC4C, size: 0x4, addend: 0x0, symName: _reachabilityCallback, symObjAddr: 0xD10, symBinAddr: 0xA010, symSize: 0x6A }
+  - { offset: 0xCC50, size: 0x4, addend: 0x0, symName: '-[PlayerViewController handleReachabilityFlags:]', symObjAddr: 0xD7A, symBinAddr: 0xA07A, symSize: 0x11E }
+  - { offset: 0xCC93, size: 0x4, addend: 0x0, symName: '-[PlayerViewController handleReachabilityFlags:]', symObjAddr: 0xD7A, symBinAddr: 0xA07A, symSize: 0x11E }
+  - { offset: 0xCD10, size: 0x4, addend: 0x0, symName: '-[PlayerViewController viewDidLoad]', symObjAddr: 0xE98, symBinAddr: 0xA198, symSize: 0xE86 }
+  - { offset: 0xCD14, size: 0x4, addend: 0x0, symName: _audioRouteChangeCallback, symObjAddr: 0x1D1E, symBinAddr: 0xB01E, symSize: 0x9A }
+  - { offset: 0xCE55, size: 0x4, addend: 0x0, symName: _audioRouteChangeCallback, symObjAddr: 0x1D1E, symBinAddr: 0xB01E, symSize: 0x9A }
+  - { offset: 0xCE59, size: 0x4, addend: 0x0, symName: '-[PlayerViewController viewDidAppear:]', symObjAddr: 0x1DB8, symBinAddr: 0xB0B8, symSize: 0x80 }
+  - { offset: 0xCEE1, size: 0x4, addend: 0x0, symName: '-[PlayerViewController viewDidAppear:]', symObjAddr: 0x1DB8, symBinAddr: 0xB0B8, symSize: 0x80 }
+  - { offset: 0xCF21, size: 0x4, addend: 0x0, symName: '-[PlayerViewController viewWillLayoutSubviews]', symObjAddr: 0x1E38, symBinAddr: 0xB138, symSize: 0x9EC }
+  - { offset: 0xCF25, size: 0x4, addend: 0x0, symName: '-[PlayerViewController updateAnimationState]', symObjAddr: 0x2824, symBinAddr: 0xBB24, symSize: 0x1DE }
+  - { offset: 0xD301, size: 0x4, addend: 0x0, symName: '-[PlayerViewController updateAnimationState]', symObjAddr: 0x2824, symBinAddr: 0xBB24, symSize: 0x1DE }
+  - { offset: 0xD305, size: 0x4, addend: 0x0, symName: '-[PlayerViewController nowPlayingArtwork]', symObjAddr: 0x2A02, symBinAddr: 0xBD02, symSize: 0xEA }
+  - { offset: 0xD33D, size: 0x4, addend: 0x0, symName: '-[PlayerViewController nowPlayingArtwork]', symObjAddr: 0x2A02, symBinAddr: 0xBD02, symSize: 0xEA }
+  - { offset: 0xD341, size: 0x4, addend: 0x0, symName: '-[PlayerViewController updateNowPlayingInfoWithRate:]', symObjAddr: 0x2AEC, symBinAddr: 0xBDEC, symSize: 0x1F6 }
+  - { offset: 0xD38B, size: 0x4, addend: 0x0, symName: '-[PlayerViewController updateNowPlayingInfoWithRate:]', symObjAddr: 0x2AEC, symBinAddr: 0xBDEC, symSize: 0x1F6 }
+  - { offset: 0xD38F, size: 0x4, addend: 0x0, symName: '-[PlayerViewController updateTrackDisplay:]', symObjAddr: 0x2CE2, symBinAddr: 0xBFE2, symSize: 0x1C4 }
+  - { offset: 0xD3F7, size: 0x4, addend: 0x0, symName: '-[PlayerViewController updateTrackDisplay:]', symObjAddr: 0x2CE2, symBinAddr: 0xBFE2, symSize: 0x1C4 }
+  - { offset: 0xD3FB, size: 0x4, addend: 0x0, symName: '-[PlayerViewController teardownPlayer]', symObjAddr: 0x2EA6, symBinAddr: 0xC1A6, symSize: 0x28E }
+  - { offset: 0xD447, size: 0x4, addend: 0x0, symName: '-[PlayerViewController teardownPlayer]', symObjAddr: 0x2EA6, symBinAddr: 0xC1A6, symSize: 0x28E }
+  - { offset: 0xD44B, size: 0x4, addend: 0x0, symName: '-[PlayerViewController startStream]', symObjAddr: 0x3134, symBinAddr: 0xC434, symSize: 0x40A }
+  - { offset: 0xD477, size: 0x4, addend: 0x0, symName: '-[PlayerViewController startStream]', symObjAddr: 0x3134, symBinAddr: 0xC434, symSize: 0x40A }
+  - { offset: 0xD47B, size: 0x4, addend: 0x0, symName: '-[PlayerViewController stopStream]', symObjAddr: 0x353E, symBinAddr: 0xC83E, symSize: 0xF0 }
+  - { offset: 0xD4C7, size: 0x4, addend: 0x0, symName: '-[PlayerViewController stopStream]', symObjAddr: 0x353E, symBinAddr: 0xC83E, symSize: 0xF0 }
+  - { offset: 0xD4CB, size: 0x4, addend: 0x0, symName: '-[PlayerViewController nextBackoffDelay]', symObjAddr: 0x362E, symBinAddr: 0xC92E, symSize: 0x5A }
+  - { offset: 0xD4F7, size: 0x4, addend: 0x0, symName: '-[PlayerViewController reconnectStream]', symObjAddr: 0x3688, symBinAddr: 0xC988, symSize: 0x46 }
+  - { offset: 0xD4FB, size: 0x4, addend: 0x0, symName: '-[PlayerViewController scheduleReconnectWithBackoff]', symObjAddr: 0x36CE, symBinAddr: 0xC9CE, symSize: 0xD6 }
+  - { offset: 0xD527, size: 0x4, addend: 0x0, symName: '-[PlayerViewController scheduleReconnectWithBackoff]', symObjAddr: 0x36CE, symBinAddr: 0xC9CE, symSize: 0xD6 }
+  - { offset: 0xD52B, size: 0x4, addend: 0x0, symName: '-[PlayerViewController togglePlayback]', symObjAddr: 0x37A4, symBinAddr: 0xCAA4, symSize: 0x50 }
+  - { offset: 0xD563, size: 0x4, addend: 0x0, symName: '-[PlayerViewController togglePlayback]', symObjAddr: 0x37A4, symBinAddr: 0xCAA4, symSize: 0x50 }
+  - { offset: 0xD567, size: 0x4, addend: 0x0, symName: '-[PlayerViewController streamInterruptedOrEnded:]', symObjAddr: 0x37F4, symBinAddr: 0xCAF4, symSize: 0x66 }
+  - { offset: 0xD593, size: 0x4, addend: 0x0, symName: '-[PlayerViewController streamInterruptedOrEnded:]', symObjAddr: 0x37F4, symBinAddr: 0xCAF4, symSize: 0x66 }
+  - { offset: 0xD597, size: 0x4, addend: 0x0, symName: '___49-[PlayerViewController streamInterruptedOrEnded:]_block_invoke', symObjAddr: 0x385A, symBinAddr: 0xCB5A, symSize: 0xA6 }
+  - { offset: 0xD5CF, size: 0x4, addend: 0x0, symName: '___49-[PlayerViewController streamInterruptedOrEnded:]_block_invoke', symObjAddr: 0x385A, symBinAddr: 0xCB5A, symSize: 0xA6 }
+  - { offset: 0xD5D3, size: 0x4, addend: 0x0, symName: ___copy_helper_block_e4_20s, symObjAddr: 0x3900, symBinAddr: 0xCC00, symSize: 0x6 }
+  - { offset: 0xD5F8, size: 0x4, addend: 0x0, symName: ___copy_helper_block_e4_20s, symObjAddr: 0x3900, symBinAddr: 0xCC00, symSize: 0x6 }
+  - { offset: 0xD5FC, size: 0x4, addend: 0x0, symName: ___destroy_helper_block_e4_20s, symObjAddr: 0x3906, symBinAddr: 0xCC06, symSize: 0x6 }
+  - { offset: 0xD61C, size: 0x4, addend: 0x0, symName: ___destroy_helper_block_e4_20s, symObjAddr: 0x3906, symBinAddr: 0xCC06, symSize: 0x6 }
+  - { offset: 0xD620, size: 0x4, addend: 0x0, symName: '-[PlayerViewController handleTimedMetadata:]', symObjAddr: 0x390C, symBinAddr: 0xCC0C, symSize: 0x2D4 }
+  - { offset: 0xD638, size: 0x4, addend: 0x0, symName: '-[PlayerViewController handleTimedMetadata:]', symObjAddr: 0x390C, symBinAddr: 0xCC0C, symSize: 0x2D4 }
+  - { offset: 0xD63C, size: 0x4, addend: 0x0, symName: '-[PlayerViewController observeValueForKeyPath:ofObject:change:context:]', symObjAddr: 0x3BE0, symBinAddr: 0xCEE0, symSize: 0x2B6 }
+  - { offset: 0xD6C4, size: 0x4, addend: 0x0, symName: '-[PlayerViewController observeValueForKeyPath:ofObject:change:context:]', symObjAddr: 0x3BE0, symBinAddr: 0xCEE0, symSize: 0x2B6 }
+  - { offset: 0xD6C8, size: 0x4, addend: 0x0, symName: '___71-[PlayerViewController observeValueForKeyPath:ofObject:change:context:]_block_invoke', symObjAddr: 0x3E96, symBinAddr: 0xD196, symSize: 0x174 }
+  - { offset: 0xD792, size: 0x4, addend: 0x0, symName: '___71-[PlayerViewController observeValueForKeyPath:ofObject:change:context:]_block_invoke', symObjAddr: 0x3E96, symBinAddr: 0xD196, symSize: 0x174 }
+  - { offset: 0xD796, size: 0x4, addend: 0x0, symName: '___71-[PlayerViewController observeValueForKeyPath:ofObject:change:context:]_block_invoke.390', symObjAddr: 0x400A, symBinAddr: 0xD30A, symSize: 0xAC }
+  - { offset: 0xD7BB, size: 0x4, addend: 0x0, symName: '___71-[PlayerViewController observeValueForKeyPath:ofObject:change:context:]_block_invoke.390', symObjAddr: 0x400A, symBinAddr: 0xD30A, symSize: 0xAC }
+  - { offset: 0xD7BF, size: 0x4, addend: 0x0, symName: '___71-[PlayerViewController observeValueForKeyPath:ofObject:change:context:]_block_invoke.395', symObjAddr: 0x40B6, symBinAddr: 0xD3B6, symSize: 0xF2 }
+  - { offset: 0xD7E4, size: 0x4, addend: 0x0, symName: '___71-[PlayerViewController observeValueForKeyPath:ofObject:change:context:]_block_invoke.395', symObjAddr: 0x40B6, symBinAddr: 0xD3B6, symSize: 0xF2 }
+  - { offset: 0xD7E8, size: 0x4, addend: 0x0, symName: '___71-[PlayerViewController observeValueForKeyPath:ofObject:change:context:]_block_invoke_2', symObjAddr: 0x41A8, symBinAddr: 0xD4A8, symSize: 0x34 }
+  - { offset: 0xD80D, size: 0x4, addend: 0x0, symName: '___71-[PlayerViewController observeValueForKeyPath:ofObject:change:context:]_block_invoke_2', symObjAddr: 0x41A8, symBinAddr: 0xD4A8, symSize: 0x34 }
+  - { offset: 0xD811, size: 0x4, addend: 0x0, symName: ___copy_helper_block_e4_20s24s, symObjAddr: 0x41DC, symBinAddr: 0xD4DC, symSize: 0x16 }
+  - { offset: 0xD836, size: 0x4, addend: 0x0, symName: ___copy_helper_block_e4_20s24s, symObjAddr: 0x41DC, symBinAddr: 0xD4DC, symSize: 0x16 }
+  - { offset: 0xD83A, size: 0x4, addend: 0x0, symName: ___destroy_helper_block_e4_20s24s, symObjAddr: 0x41F2, symBinAddr: 0xD4F2, symSize: 0x16 }
+  - { offset: 0xD85C, size: 0x4, addend: 0x0, symName: ___destroy_helper_block_e4_20s24s, symObjAddr: 0x41F2, symBinAddr: 0xD4F2, symSize: 0x16 }
+  - { offset: 0xD860, size: 0x4, addend: 0x0, symName: '-[PlayerViewController appDidEnterBackground]', symObjAddr: 0x4208, symBinAddr: 0xD508, symSize: 0x7E }
+  - { offset: 0xD878, size: 0x4, addend: 0x0, symName: '-[PlayerViewController appDidEnterBackground]', symObjAddr: 0x4208, symBinAddr: 0xD508, symSize: 0x7E }
+  - { offset: 0xD87C, size: 0x4, addend: 0x0, symName: '-[PlayerViewController appWillEnterForeground]', symObjAddr: 0x4286, symBinAddr: 0xD586, symSize: 0x68 }
+  - { offset: 0xD8A8, size: 0x4, addend: 0x0, symName: '-[PlayerViewController appWillEnterForeground]', symObjAddr: 0x4286, symBinAddr: 0xD586, symSize: 0x68 }
+  - { offset: 0xD8AC, size: 0x4, addend: 0x0, symName: '-[PlayerViewController didReceiveMemoryWarning]', symObjAddr: 0x42EE, symBinAddr: 0xD5EE, symSize: 0x68 }
+  - { offset: 0xD8D8, size: 0x4, addend: 0x0, symName: '-[PlayerViewController didReceiveMemoryWarning]', symObjAddr: 0x42EE, symBinAddr: 0xD5EE, symSize: 0x68 }
+  - { offset: 0xD8DC, size: 0x4, addend: 0x0, symName: '-[PlayerViewController beginInterruption]', symObjAddr: 0x4356, symBinAddr: 0xD656, symSize: 0xA2 }
+  - { offset: 0xD908, size: 0x4, addend: 0x0, symName: '-[PlayerViewController beginInterruption]', symObjAddr: 0x4356, symBinAddr: 0xD656, symSize: 0xA2 }
+  - { offset: 0xD90C, size: 0x4, addend: 0x0, symName: '-[PlayerViewController endInterruptionWithFlags:]', symObjAddr: 0x43F8, symBinAddr: 0xD6F8, symSize: 0xC4 }
+  - { offset: 0xD938, size: 0x4, addend: 0x0, symName: '-[PlayerViewController endInterruptionWithFlags:]', symObjAddr: 0x43F8, symBinAddr: 0xD6F8, symSize: 0xC4 }
+  - { offset: 0xD93C, size: 0x4, addend: 0x0, symName: '-[PlayerViewController canBecomeFirstResponder]', symObjAddr: 0x44BC, symBinAddr: 0xD7BC, symSize: 0x4 }
+  - { offset: 0xD978, size: 0x4, addend: 0x0, symName: '-[PlayerViewController canBecomeFirstResponder]', symObjAddr: 0x44BC, symBinAddr: 0xD7BC, symSize: 0x4 }
+  - { offset: 0xD97C, size: 0x4, addend: 0x0, symName: '-[PlayerViewController remoteControlReceivedWithEvent:]', symObjAddr: 0x44C0, symBinAddr: 0xD7C0, symSize: 0xB6 }
+  - { offset: 0xD9A8, size: 0x4, addend: 0x0, symName: '-[PlayerViewController remoteControlReceivedWithEvent:]', symObjAddr: 0x44C0, symBinAddr: 0xD7C0, symSize: 0xB6 }
+  - { offset: 0xD9AC, size: 0x4, addend: 0x0, symName: '-[PlayerViewController shouldAutorotateToInterfaceOrientation:]', symObjAddr: 0x4576, symBinAddr: 0xD876, symSize: 0xA2 }
+  - { offset: 0xD9E8, size: 0x4, addend: 0x0, symName: '-[PlayerViewController shouldAutorotateToInterfaceOrientation:]', symObjAddr: 0x4576, symBinAddr: 0xD876, symSize: 0xA2 }
+  - { offset: 0xD9EC, size: 0x4, addend: 0x0, symName: '-[PlayerViewController shouldAutorotate]', symObjAddr: 0x4618, symBinAddr: 0xD918, symSize: 0x4 }
+  - { offset: 0xDA28, size: 0x4, addend: 0x0, symName: '-[PlayerViewController shouldAutorotate]', symObjAddr: 0x4618, symBinAddr: 0xD918, symSize: 0x4 }
+  - { offset: 0xDA2C, size: 0x4, addend: 0x0, symName: '-[PlayerViewController supportedInterfaceOrientations]', symObjAddr: 0x461C, symBinAddr: 0xD91C, symSize: 0x90 }
+  - { offset: 0xDA58, size: 0x4, addend: 0x0, symName: '-[PlayerViewController supportedInterfaceOrientations]', symObjAddr: 0x461C, symBinAddr: 0xD91C, symSize: 0x90 }
+  - { offset: 0xDA5C, size: 0x4, addend: 0x0, symName: '-[PlayerViewController dealloc]', symObjAddr: 0x46AC, symBinAddr: 0xD9AC, symSize: 0x164 }
+  - { offset: 0xDABC, size: 0x4, addend: 0x0, symName: '-[PlayerViewController dealloc]', symObjAddr: 0x46AC, symBinAddr: 0xD9AC, symSize: 0x164 }
+  - { offset: 0xDAC0, size: 0x4, addend: 0x0, symName: '-[PlayerViewController player]', symObjAddr: 0x4810, symBinAddr: 0xDB10, symSize: 0x10 }
+  - { offset: 0xDAEC, size: 0x4, addend: 0x0, symName: '-[PlayerViewController player]', symObjAddr: 0x4810, symBinAddr: 0xDB10, symSize: 0x10 }
+  - { offset: 0xDAF0, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setPlayer:]', symObjAddr: 0x4820, symBinAddr: 0xDB20, symSize: 0x14 }
+  - { offset: 0xDB20, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setPlayer:]', symObjAddr: 0x4820, symBinAddr: 0xDB20, symSize: 0x14 }
+  - { offset: 0xDB24, size: 0x4, addend: 0x0, symName: '-[PlayerViewController playerItem]', symObjAddr: 0x4834, symBinAddr: 0xDB34, symSize: 0x10 }
+  - { offset: 0xDB5D, size: 0x4, addend: 0x0, symName: '-[PlayerViewController playerItem]', symObjAddr: 0x4834, symBinAddr: 0xDB34, symSize: 0x10 }
+  - { offset: 0xDB61, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setPlayerItem:]', symObjAddr: 0x4844, symBinAddr: 0xDB44, symSize: 0x14 }
+  - { offset: 0xDB91, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setPlayerItem:]', symObjAddr: 0x4844, symBinAddr: 0xDB44, symSize: 0x14 }
+  - { offset: 0xDB95, size: 0x4, addend: 0x0, symName: '-[PlayerViewController topBanner]', symObjAddr: 0x4858, symBinAddr: 0xDB58, symSize: 0x10 }
+  - { offset: 0xDBCE, size: 0x4, addend: 0x0, symName: '-[PlayerViewController topBanner]', symObjAddr: 0x4858, symBinAddr: 0xDB58, symSize: 0x10 }
+  - { offset: 0xDBD2, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setTopBanner:]', symObjAddr: 0x4868, symBinAddr: 0xDB68, symSize: 0x14 }
+  - { offset: 0xDC02, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setTopBanner:]', symObjAddr: 0x4868, symBinAddr: 0xDB68, symSize: 0x14 }
+  - { offset: 0xDC06, size: 0x4, addend: 0x0, symName: '-[PlayerViewController logoView]', symObjAddr: 0x487C, symBinAddr: 0xDB7C, symSize: 0x10 }
+  - { offset: 0xDC3F, size: 0x4, addend: 0x0, symName: '-[PlayerViewController logoView]', symObjAddr: 0x487C, symBinAddr: 0xDB7C, symSize: 0x10 }
+  - { offset: 0xDC43, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setLogoView:]', symObjAddr: 0x488C, symBinAddr: 0xDB8C, symSize: 0x14 }
+  - { offset: 0xDC73, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setLogoView:]', symObjAddr: 0x488C, symBinAddr: 0xDB8C, symSize: 0x14 }
+  - { offset: 0xDC77, size: 0x4, addend: 0x0, symName: '-[PlayerViewController recordView]', symObjAddr: 0x48A0, symBinAddr: 0xDBA0, symSize: 0x10 }
+  - { offset: 0xDCB0, size: 0x4, addend: 0x0, symName: '-[PlayerViewController recordView]', symObjAddr: 0x48A0, symBinAddr: 0xDBA0, symSize: 0x10 }
+  - { offset: 0xDCB4, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setRecordView:]', symObjAddr: 0x48B0, symBinAddr: 0xDBB0, symSize: 0x14 }
+  - { offset: 0xDCE4, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setRecordView:]', symObjAddr: 0x48B0, symBinAddr: 0xDBB0, symSize: 0x14 }
+  - { offset: 0xDCE8, size: 0x4, addend: 0x0, symName: '-[PlayerViewController trackLabel]', symObjAddr: 0x48C4, symBinAddr: 0xDBC4, symSize: 0x10 }
+  - { offset: 0xDD21, size: 0x4, addend: 0x0, symName: '-[PlayerViewController trackLabel]', symObjAddr: 0x48C4, symBinAddr: 0xDBC4, symSize: 0x10 }
+  - { offset: 0xDD25, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setTrackLabel:]', symObjAddr: 0x48D4, symBinAddr: 0xDBD4, symSize: 0x14 }
+  - { offset: 0xDD55, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setTrackLabel:]', symObjAddr: 0x48D4, symBinAddr: 0xDBD4, symSize: 0x14 }
+  - { offset: 0xDD59, size: 0x4, addend: 0x0, symName: '-[PlayerViewController playButton]', symObjAddr: 0x48E8, symBinAddr: 0xDBE8, symSize: 0x10 }
+  - { offset: 0xDD92, size: 0x4, addend: 0x0, symName: '-[PlayerViewController playButton]', symObjAddr: 0x48E8, symBinAddr: 0xDBE8, symSize: 0x10 }
+  - { offset: 0xDD96, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setPlayButton:]', symObjAddr: 0x48F8, symBinAddr: 0xDBF8, symSize: 0x14 }
+  - { offset: 0xDDC6, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setPlayButton:]', symObjAddr: 0x48F8, symBinAddr: 0xDBF8, symSize: 0x14 }
+  - { offset: 0xDDCA, size: 0x4, addend: 0x0, symName: '-[PlayerViewController volumeView]', symObjAddr: 0x490C, symBinAddr: 0xDC0C, symSize: 0x10 }
+  - { offset: 0xDE03, size: 0x4, addend: 0x0, symName: '-[PlayerViewController volumeView]', symObjAddr: 0x490C, symBinAddr: 0xDC0C, symSize: 0x10 }
+  - { offset: 0xDE07, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setVolumeView:]', symObjAddr: 0x491C, symBinAddr: 0xDC1C, symSize: 0x14 }
+  - { offset: 0xDE37, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setVolumeView:]', symObjAddr: 0x491C, symBinAddr: 0xDC1C, symSize: 0x14 }
+  - { offset: 0xDE3B, size: 0x4, addend: 0x0, symName: '-[PlayerViewController cachedArtwork]', symObjAddr: 0x4930, symBinAddr: 0xDC30, symSize: 0x10 }
+  - { offset: 0xDE74, size: 0x4, addend: 0x0, symName: '-[PlayerViewController cachedArtwork]', symObjAddr: 0x4930, symBinAddr: 0xDC30, symSize: 0x10 }
+  - { offset: 0xDE78, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setCachedArtwork:]', symObjAddr: 0x4940, symBinAddr: 0xDC40, symSize: 0x14 }
+  - { offset: 0xDEA8, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setCachedArtwork:]', symObjAddr: 0x4940, symBinAddr: 0xDC40, symSize: 0x14 }
+  - { offset: 0xDEAC, size: 0x4, addend: 0x0, symName: '-[PlayerViewController displayLink]', symObjAddr: 0x4954, symBinAddr: 0xDC54, symSize: 0x10 }
+  - { offset: 0xDEE5, size: 0x4, addend: 0x0, symName: '-[PlayerViewController displayLink]', symObjAddr: 0x4954, symBinAddr: 0xDC54, symSize: 0x10 }
+  - { offset: 0xDEE9, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setDisplayLink:]', symObjAddr: 0x4964, symBinAddr: 0xDC64, symSize: 0x14 }
+  - { offset: 0xDF19, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setDisplayLink:]', symObjAddr: 0x4964, symBinAddr: 0xDC64, symSize: 0x14 }
+  - { offset: 0xDF1D, size: 0x4, addend: 0x0, symName: '-[PlayerViewController gifDelays]', symObjAddr: 0x4978, symBinAddr: 0xDC78, symSize: 0x10 }
+  - { offset: 0xDF56, size: 0x4, addend: 0x0, symName: '-[PlayerViewController gifDelays]', symObjAddr: 0x4978, symBinAddr: 0xDC78, symSize: 0x10 }
+  - { offset: 0xDF5A, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setGifDelays:]', symObjAddr: 0x4988, symBinAddr: 0xDC88, symSize: 0x14 }
+  - { offset: 0xDF8A, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setGifDelays:]', symObjAddr: 0x4988, symBinAddr: 0xDC88, symSize: 0x14 }
+  - { offset: 0xDF8E, size: 0x4, addend: 0x0, symName: '-[PlayerViewController currentTrackTitle]', symObjAddr: 0x499C, symBinAddr: 0xDC9C, symSize: 0x10 }
+  - { offset: 0xDFC7, size: 0x4, addend: 0x0, symName: '-[PlayerViewController currentTrackTitle]', symObjAddr: 0x499C, symBinAddr: 0xDC9C, symSize: 0x10 }
+  - { offset: 0xDFCB, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setCurrentTrackTitle:]', symObjAddr: 0x49AC, symBinAddr: 0xDCAC, symSize: 0x26 }
+  - { offset: 0xDFFB, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setCurrentTrackTitle:]', symObjAddr: 0x49AC, symBinAddr: 0xDCAC, symSize: 0x26 }
+  - { offset: 0xDFFF, size: 0x4, addend: 0x0, symName: '-[PlayerViewController gifFrameCount]', symObjAddr: 0x49D2, symBinAddr: 0xDCD2, symSize: 0x10 }
+  - { offset: 0xE03C, size: 0x4, addend: 0x0, symName: '-[PlayerViewController gifFrameCount]', symObjAddr: 0x49D2, symBinAddr: 0xDCD2, symSize: 0x10 }
+  - { offset: 0xE040, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setGifFrameCount:]', symObjAddr: 0x49E2, symBinAddr: 0xDCE2, symSize: 0x10 }
+  - { offset: 0xE070, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setGifFrameCount:]', symObjAddr: 0x49E2, symBinAddr: 0xDCE2, symSize: 0x10 }
+  - { offset: 0xE074, size: 0x4, addend: 0x0, symName: '-[PlayerViewController gifCurrentFrame]', symObjAddr: 0x49F2, symBinAddr: 0xDCF2, symSize: 0x10 }
+  - { offset: 0xE0A9, size: 0x4, addend: 0x0, symName: '-[PlayerViewController gifCurrentFrame]', symObjAddr: 0x49F2, symBinAddr: 0xDCF2, symSize: 0x10 }
+  - { offset: 0xE0AD, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setGifCurrentFrame:]', symObjAddr: 0x4A02, symBinAddr: 0xDD02, symSize: 0x10 }
+  - { offset: 0xE0DD, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setGifCurrentFrame:]', symObjAddr: 0x4A02, symBinAddr: 0xDD02, symSize: 0x10 }
+  - { offset: 0xE0E1, size: 0x4, addend: 0x0, symName: '-[PlayerViewController gifElapsed]', symObjAddr: 0x4A12, symBinAddr: 0xDD12, symSize: 0x18 }
+  - { offset: 0xE116, size: 0x4, addend: 0x0, symName: '-[PlayerViewController gifElapsed]', symObjAddr: 0x4A12, symBinAddr: 0xDD12, symSize: 0x18 }
+  - { offset: 0xE11A, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setGifElapsed:]', symObjAddr: 0x4A2A, symBinAddr: 0xDD2A, symSize: 0x14 }
+  - { offset: 0xE14A, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setGifElapsed:]', symObjAddr: 0x4A2A, symBinAddr: 0xDD2A, symSize: 0x14 }
+  - { offset: 0xE14E, size: 0x4, addend: 0x0, symName: '-[PlayerViewController lastDisplayTimestamp]', symObjAddr: 0x4A3E, symBinAddr: 0xDD3E, symSize: 0x18 }
+  - { offset: 0xE183, size: 0x4, addend: 0x0, symName: '-[PlayerViewController lastDisplayTimestamp]', symObjAddr: 0x4A3E, symBinAddr: 0xDD3E, symSize: 0x18 }
+  - { offset: 0xE187, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setLastDisplayTimestamp:]', symObjAddr: 0x4A56, symBinAddr: 0xDD56, symSize: 0x14 }
+  - { offset: 0xE1B7, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setLastDisplayTimestamp:]', symObjAddr: 0x4A56, symBinAddr: 0xDD56, symSize: 0x14 }
+  - { offset: 0xE1BB, size: 0x4, addend: 0x0, symName: '-[PlayerViewController gifMaxPixelSize]', symObjAddr: 0x4A6A, symBinAddr: 0xDD6A, symSize: 0x10 }
+  - { offset: 0xE1F0, size: 0x4, addend: 0x0, symName: '-[PlayerViewController gifMaxPixelSize]', symObjAddr: 0x4A6A, symBinAddr: 0xDD6A, symSize: 0x10 }
+  - { offset: 0xE1F4, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setGifMaxPixelSize:]', symObjAddr: 0x4A7A, symBinAddr: 0xDD7A, symSize: 0x10 }
+  - { offset: 0xE224, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setGifMaxPixelSize:]', symObjAddr: 0x4A7A, symBinAddr: 0xDD7A, symSize: 0x10 }
+  - { offset: 0xE228, size: 0x4, addend: 0x0, symName: '-[PlayerViewController topBannerHeight]', symObjAddr: 0x4A8A, symBinAddr: 0xDD8A, symSize: 0x10 }
+  - { offset: 0xE25D, size: 0x4, addend: 0x0, symName: '-[PlayerViewController topBannerHeight]', symObjAddr: 0x4A8A, symBinAddr: 0xDD8A, symSize: 0x10 }
+  - { offset: 0xE261, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setTopBannerHeight:]', symObjAddr: 0x4A9A, symBinAddr: 0xDD9A, symSize: 0x10 }
+  - { offset: 0xE291, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setTopBannerHeight:]', symObjAddr: 0x4A9A, symBinAddr: 0xDD9A, symSize: 0x10 }
+  - { offset: 0xE295, size: 0x4, addend: 0x0, symName: '-[PlayerViewController reconnectAttempt]', symObjAddr: 0x4AAA, symBinAddr: 0xDDAA, symSize: 0x10 }
+  - { offset: 0xE2CA, size: 0x4, addend: 0x0, symName: '-[PlayerViewController reconnectAttempt]', symObjAddr: 0x4AAA, symBinAddr: 0xDDAA, symSize: 0x10 }
+  - { offset: 0xE2CE, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setReconnectAttempt:]', symObjAddr: 0x4ABA, symBinAddr: 0xDDBA, symSize: 0x10 }
+  - { offset: 0xE2FE, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setReconnectAttempt:]', symObjAddr: 0x4ABA, symBinAddr: 0xDDBA, symSize: 0x10 }
+  - { offset: 0xE302, size: 0x4, addend: 0x0, symName: '-[PlayerViewController networkReachable]', symObjAddr: 0x4ACA, symBinAddr: 0xDDCA, symSize: 0x10 }
+  - { offset: 0xE337, size: 0x4, addend: 0x0, symName: '-[PlayerViewController networkReachable]', symObjAddr: 0x4ACA, symBinAddr: 0xDDCA, symSize: 0x10 }
+  - { offset: 0xE33B, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setNetworkReachable:]', symObjAddr: 0x4ADA, symBinAddr: 0xDDDA, symSize: 0x10 }
+  - { offset: 0xE36B, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setNetworkReachable:]', symObjAddr: 0x4ADA, symBinAddr: 0xDDDA, symSize: 0x10 }
+  - { offset: 0xE36F, size: 0x4, addend: 0x0, symName: '-[PlayerViewController isPlaying]', symObjAddr: 0x4AEA, symBinAddr: 0xDDEA, symSize: 0x10 }
+  - { offset: 0xE3A4, size: 0x4, addend: 0x0, symName: '-[PlayerViewController isPlaying]', symObjAddr: 0x4AEA, symBinAddr: 0xDDEA, symSize: 0x10 }
+  - { offset: 0xE3A8, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setIsPlaying:]', symObjAddr: 0x4AFA, symBinAddr: 0xDDFA, symSize: 0x10 }
+  - { offset: 0xE3D8, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setIsPlaying:]', symObjAddr: 0x4AFA, symBinAddr: 0xDDFA, symSize: 0x10 }
+  - { offset: 0xE3DC, size: 0x4, addend: 0x0, symName: '-[PlayerViewController isInBackground]', symObjAddr: 0x4B0A, symBinAddr: 0xDE0A, symSize: 0x10 }
+  - { offset: 0xE411, size: 0x4, addend: 0x0, symName: '-[PlayerViewController isInBackground]', symObjAddr: 0x4B0A, symBinAddr: 0xDE0A, symSize: 0x10 }
+  - { offset: 0xE415, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setIsInBackground:]', symObjAddr: 0x4B1A, symBinAddr: 0xDE1A, symSize: 0x10 }
+  - { offset: 0xE445, size: 0x4, addend: 0x0, symName: '-[PlayerViewController setIsInBackground:]', symObjAddr: 0x4B1A, symBinAddr: 0xDE1A, symSize: 0x10 }
+  - { offset: 0xE449, size: 0x4, addend: 0x0, symName: '-[PlayerViewController .cxx_destruct]', symObjAddr: 0x4B2A, symBinAddr: 0xDE2A, symSize: 0xFA }
+  - { offset: 0xE47E, size: 0x4, addend: 0x0, symName: '-[PlayerViewController .cxx_destruct]', symObjAddr: 0x4B2A, symBinAddr: 0xDE2A, symSize: 0xFA }
+  - { offset: 0xE482, size: 0x4, addend: 0x0, symName: ___reachabilityCallback_block_invoke, symObjAddr: 0x4C24, symBinAddr: 0xDF24, symSize: 0x16 }
+  - { offset: 0xE4AE, size: 0x4, addend: 0x0, symName: ___reachabilityCallback_block_invoke, symObjAddr: 0x4C24, symBinAddr: 0xDF24, symSize: 0x16 }
+  - { offset: 0xE4B2, size: 0x4, addend: 0x0, symName: ___audioRouteChangeCallback_block_invoke, symObjAddr: 0x4C3A, symBinAddr: 0xDF3A, symSize: 0x32 }
+  - { offset: 0xE4D5, size: 0x4, addend: 0x0, symName: ___audioRouteChangeCallback_block_invoke, symObjAddr: 0x4C3A, symBinAddr: 0xDF3A, symSize: 0x32 }
+...

@@ -1,0 +1,9 @@
+Package: com.epic994.seeburg1000
+Name: Seeburg 1000
+Depends: firmware (>= 5.0)
+Version: 0.0.1
+Architecture: iphoneos-arm
+Description: Native iOS 5 streaming player for Seeburg 1000 Background Music.
+Maintainer: epic994
+Author: epic994
+Section: Multimedia
