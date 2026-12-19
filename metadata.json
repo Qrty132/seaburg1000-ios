@@ -1,7 +1,7 @@
 {
   "name": "Seeburg 1000",
   "bundleIdentifier": "com.epic994.seeburg1000",
-  "author": "Evan (Qrty132)",
+  "author": "Epic994",
   "license": "MIT",
   "repository": "https://github.com/Qrty132/seaburg1000-ios",
   "streamURL": "http://server10.reliastream.com/proxy/seeburg?mp=/stream",

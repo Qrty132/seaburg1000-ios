@@ -6,14 +6,14 @@ Standalone native iOS streaming client for the **Seeburg 1000** Background Music
 
 ## Credits & Attribution
 - **Original Website & Stream:** [seeburg1000.com](https://seeburg1000.com/) (Seeburg Music Library, Inc.) — all broadcast programming, copyrights, and stream availability belong to their respective owners.
-- **Unofficial Client:** Built by Evan (`Qrty132`). This project is not affiliated with or endorsed by Seeburg 1000 or Seeburg Music Library, Inc.
+- **Unofficial Client:** Built by Epic994. This project is not affiliated with or endorsed by Seeburg 1000 or Seeburg Music Library, Inc.
 
 ## AI Disclaimer
 Code, Theos build targets, metadata, and documentation in this repository were drafted/refactored with AI assistance and verified through local builds. Please review changes and test on your target device before redistributing `.ipa` files.
 
 ## Metadata
 - **Bundle ID:** `com.epic994.seeburg1000`
-- **Author:** Evan (`Qrty132`)
+- **Author:** Epic994
 - **License:** MIT (see `LICENSE`)
 - **Packaging:** `.ipa` via Theos `make ipa FINALPACKAGE=1` (requires AppSync Unified or compatible sideloading on jailbroken devices)
 
